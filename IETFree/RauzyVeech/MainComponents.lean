@@ -25,7 +25,7 @@ The a.e. assembly — richness plus the uniform bound on the entries gives those
 gives the ray condition a.e. — is in `IETFree/UniqueErgodicity/MainTheorem.lean`, above the modules
 that prove its two inputs.
 
-Why the definitions live *here*: `RauzyVeech/PosBlocks.lean`, `Ray/Pointwise.lean` and
+Why the definitions live *here*: `RauzyVeech/PosBlock.lean`, `Ray/Pointwise.lean` and
 `RichPath/*` all state their results with `RayCondition` or `HasPositiveBlocks`, so the notions must
 sit below them; the assembly, which needs their proofs, sits above.
 

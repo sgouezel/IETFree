@@ -5,8 +5,9 @@ Authors: Sébastien Gouëzel
 -/
 module
 
-public import IETFree.FreeGroup.Commensurable
 public import IETFree.IET
+public import Mathlib.GroupTheory.FreeGroup.Center
+public import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
 
 /-!
 # Measure-theoretic tools for Section 2
@@ -281,6 +282,14 @@ theorem norm_commutatorElement_le (a b : FreeGroup Gen) :
   simp only [norm_inv_eq] at h1 h2
   omega
 
+/-- Conjugation changes the norm by at most twice the norm of the conjugator. -/
+private theorem norm_conj_le (g s : FreeGroup Gen) :
+    norm (g * s * g⁻¹) ≤ norm s + 2 * norm g := by
+  have h1 : norm (g * s * g⁻¹) ≤ norm (g * s) + norm g⁻¹ := norm_mul_le _ _
+  have h2 : norm (g * s) ≤ norm g + norm s := norm_mul_le _ _
+  rw [norm_inv_eq] at h1
+  omega
+
 /-- The length of a conjugate `x⁻¹ * u * x` by `genX` is at most `norm u + 2`. -/
 theorem norm_conjX_le (u : FreeGroup Gen) :
     norm (genX⁻¹ * u * genX) ≤ norm u + 2 := by
@@ -310,6 +319,108 @@ theorem norm_conjX_pow_le (u : FreeGroup Gen) (i : ℕ) :
     exact norm_of_pow 0 i
   rw [inv_inv, hx] at h
   simpa using h
+
+/-- **Conjugate powers have equal exponents up to sign**: if `q ≠ 1` and
+`g * q ^ m * g⁻¹ = q ^ n`, then `m.natAbs = n.natAbs`.
+
+The proof conjugates the cyclic generator `a` of `C(q)` (`q = a ^ d`) by `g` and `g⁻¹`: both
+conjugates lie in `C(q) = ⟨a⟩`, say `g * a * g⁻¹ = a ^ j` and `g⁻¹ * a * g = a ^ i`, and
+`a = a ^ (j * i)` forces `j * i = 1` since `a ≠ 1` in the torsion-free group `FreeGroup α`.  Then
+`g * q * g⁻¹ = q ^ j` and comparing the exponents of `q` in `g * q ^ m * g⁻¹ = q ^ n` gives
+`j * m = n`. -/
+theorem natAbs_eq_of_conj_zpow {α : Type*} {q : FreeGroup α} (hq : q ≠ 1) {g : FreeGroup α}
+    {m n : ℤ} (h : g * q ^ m * g⁻¹ = q ^ n) : m.natAbs = n.natAbs := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · -- then `q ^ m = 1`, so `m = 0`
+    have h1 : q ^ m = 1 := by
+      have := congrArg (fun t => g⁻¹ * t * g) h
+      simpa [mul_assoc] using this
+    rw [(IsMulTorsionFree.zpow_eq_one_iff.mp h1).resolve_left hq, Int.natAbs_zero]
+  obtain ⟨a, d, ha1, -, hCq, hqa⟩ := IsFreeGroup.exists_zpowers_eq_centralizer_singleton hq
+  have hconjzpow (x : FreeGroup α) (k : ℤ) :
+      g * x ^ k * g⁻¹ = (g * x * g⁻¹) ^ k := by
+    rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
+  have haq : Commute a q := by rw [hqa]; exact Commute.self_pow ..
+  -- `g q g⁻¹` commutes with `q`
+  have hconjq : Commute (g * q * g⁻¹) q := by
+    have h1 : Commute (g * q * g⁻¹) (g * q ^ m * g⁻¹) :=
+      ((Commute.refl q).zpow_right m).conj g
+    rw [h] at h1
+    exact h1.of_zpow_right hn
+  have hne : g * q * g⁻¹ ≠ 1 := by
+    intro h0
+    apply hq
+    have h1 := congrArg (fun t => g⁻¹ * t * g) h0
+    simpa [mul_assoc] using h1
+  -- `g a g⁻¹` and `g⁻¹ a g` are powers of `a`
+  obtain ⟨j, hj⟩ : ∃ j : ℤ, a ^ j = g * a * g⁻¹ := by
+    rw [← Subgroup.mem_zpowers_iff, ← hCq, Subgroup.mem_centralizer_singleton_iff]
+    exact IsFreeGroup.commute_trans (haq.conj g) hconjq hne
+  have hconjq' : Commute (g⁻¹ * q * g) q := by
+    have h1 := hconjq.conj g⁻¹
+    simpa [mul_assoc] using h1.symm
+  have hne' : g⁻¹ * q * g ≠ 1 := by
+    intro h0
+    apply hq
+    have h1 := congrArg (fun t => g * t * g⁻¹) h0
+    simpa [mul_assoc] using h1
+  obtain ⟨i, hi⟩ : ∃ i : ℤ, a ^ i = g⁻¹ * a * g := by
+    rw [← Subgroup.mem_zpowers_iff, ← hCq, Subgroup.mem_centralizer_singleton_iff]
+    exact IsFreeGroup.commute_trans (by simpa using haq.conj g⁻¹) hconjq' hne'
+  -- `j * i = 1`
+  have hji : j * i = 1 := by
+    have h1 : a ^ (1 : ℤ) = a ^ (j * i) := by
+      rw [zpow_one]
+      calc a = g * (g⁻¹ * a * g) * g⁻¹ := by group
+        _ = g * a ^ i * g⁻¹ := by rw [← hi]
+        _ = (g * a * g⁻¹) ^ i := hconjzpow a i
+        _ = (a ^ j) ^ i := by rw [← hj]
+        _ = a ^ (j * i) := (zpow_mul a j i).symm
+    exact (IsMulTorsionFree.zpow_right_inj ha1).mp h1 |>.symm
+  -- `g q g⁻¹ = q ^ j`
+  have hgq : g * q * g⁻¹ = q ^ j := by
+    calc g * q * g⁻¹ = g * a ^ d * g⁻¹ := by rw [hqa]
+      _ = g * a ^ (d : ℤ) * g⁻¹ := by rw [zpow_natCast]
+      _ = (g * a * g⁻¹) ^ (d : ℤ) := hconjzpow a d
+      _ = (a ^ j) ^ (d : ℤ) := by rw [hj]
+      _ = a ^ (j * d) := (zpow_mul a j d).symm
+      _ = a ^ (d * j) := by rw [mul_comm]
+      _ = (a ^ d) ^ j := zpow_mul a d j
+      _ = q ^ j := by rw [← hqa]
+  have hqn : q ^ n = q ^ (j * m) := by
+    rw [← h]
+    calc g * q ^ m * g⁻¹ = (g * q * g⁻¹) ^ m := hconjzpow q m
+      _ = (q ^ j) ^ m := by rw [hgq]
+      _ = q ^ (j * m) := (zpow_mul q j m).symm
+  have hjm : j * m = n := (IsMulTorsionFree.zpow_right_inj hq).mp hqn.symm
+  rcases Int.mul_eq_one_iff_eq_one_or_neg_one.mp hji with ⟨rfl, -⟩ | ⟨rfl, -⟩
+  · rw [one_mul] at hjm
+    rw [hjm]
+  · rw [neg_one_mul] at hjm
+    rw [← hjm, Int.natAbs_neg]
+
+/-- **Squares of distinct generators do not commute.** -/
+theorem pow_two_mul_pow_two_of_ne {α : Type*} {x y : α} (h : x ≠ y) :
+    of x ^ 2 * of y ^ 2 ≠ of y ^ 2 * of x ^ 2 := by
+  intro heq
+  have hcomm : Commute (of x ^ 2) (of y ^ 2) := heq
+  obtain ⟨c, m, n, hm, hn⟩ := IsFreeGroup.commute_iff_exists_zpow.mp hcomm
+  have hx2 : of x ^ 2 ≠ 1 := by
+    intro h1
+    have h2 : of x ^ 2 = (1 : FreeGroup α) ^ (2 : ℤ) := by rw [h1]; simp
+    exact of_ne_one x (zpow_left_injective (by norm_num : (2 : ℤ) ≠ 0) h2)
+  have hy2 : of y ^ 2 ≠ 1 := by
+    intro h1
+    have h2 : of y ^ 2 = (1 : FreeGroup α) ^ (2 : ℤ) := by rw [h1]; simp
+    exact of_ne_one y (zpow_left_injective (by norm_num : (2 : ℤ) ≠ 0) h2)
+  have h1 : Commute (of x) (of x ^ 2) := (Commute.refl _).pow_right 2
+  have h2 : Commute (of x ^ 2) c := by
+    rw [hm]; exact ((Commute.refl c).zpow_right m).symm
+  have hxc : Commute (of x) c := IsFreeGroup.commute_trans h1 h2 hx2
+  have hxy : Commute (of x) (of y ^ 2) := by
+    rw [hn]; exact hxc.zpow_right n
+  have hyy : Commute (of y) (of y ^ 2) := (Commute.refl _).pow_right 2
+  exact h (FreeGroup.eq_of_commute_of_of (IsFreeGroup.commute_trans hyy hxy.symm hy2)).symm
 
 end FreeGroup
 

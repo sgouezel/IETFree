@@ -5,7 +5,6 @@ Authors: Sébastien Gouëzel
 -/
 module
 
-public import IETFree.FreeGroup.Centralizer
 public import IETFree.Pair.Diophantine
 public import IETFree.Pair.Singularity.Bound
 public import IETFree.Rigidity.DimOne
@@ -90,12 +89,12 @@ together (`commutatorElement_inv_inv_eq_one_iff`), so the lemma holds in either 
 
 Proof: if all three commutators are trivial, then `u`, `genX⁻¹ * u * genX` and
 `genY⁻¹ * u * genY` all lie in the cyclic group `C(v) = ⟨r⟩` (LS Prop. 2.19,
-`FreeGroup.exists_zpow_eq_of_mul_comm`); writing `u = r ^ a` and `genX⁻¹ * u * genX = r ^ b` with
-`a ≠ 0`, conjugate powers have equal exponents up to sign (`FreeGroup.natAbs_eq_of_conj_zpow`), so
-`genX⁻¹ * u * genX = u ^ ±1` and hence `genX ^ 2` centralises `u`, likewise `genY ^ 2`.  Then
-`C(u)` is cyclic too, so `genX ^ 2` and `genY ^ 2` commute, contradicting
-`FreeGroup.pow_two_mul_pow_two_of_ne` (as `genX ≠ genY`).  No cyclic-length or conjugate-to-inverse
-theory is needed. -/
+`IsFreeGroup.exists_zpowers_eq_centralizer_singleton`); writing `u = r ^ a`,
+`genX⁻¹ * u * genX = r ^ b` and `genY⁻¹ * u * genY = r ^ c`, conjugate powers have equal exponents
+up to sign (`FreeGroup.natAbs_eq_of_conj_zpow`), so `genX⁻¹ * u * genX = u ^ ±1` and hence
+`genX ^ 2` centralises `u`, likewise `genY ^ 2`.  Then `u ≠ 1` makes `genX ^ 2` and `genY ^ 2`
+commute (`IsFreeGroup.commute_trans`), contradicting `FreeGroup.pow_two_mul_pow_two_of_ne`
+(as `genX ≠ genY`). -/
 theorem exists_nontrivial_commutator (u v : FreeGroup Gen) (hu : u ≠ 1) (hv : v ≠ 1) :
     ⁅u, v⁆ ≠ 1 ∨ ⁅genX⁻¹ * u * genX, v⁆ ≠ 1 ∨ ⁅genY⁻¹ * u * genY, v⁆ ≠ 1 := by
   by_contra h
@@ -108,45 +107,25 @@ theorem exists_nontrivial_commutator (u v : FreeGroup Gen) (hu : u ≠ 1) (hv : 
   have hyv : (genY⁻¹ * u * genY) * v = v * (genY⁻¹ * u * genY) :=
     (commutatorElement_eq_one_iff_mul_comm ..).mp h3
   -- the centralizer of `v` is cyclic
-  obtain ⟨r, hr⟩ := FreeGroup.exists_zpow_eq_of_mul_comm hv
-  obtain ⟨k, hk⟩ := hr v rfl
-  have hrne : r ≠ 1 := by
-    rintro rfl
-    simp only [one_zpow] at hk
-    exact hv hk
+  obtain ⟨r, -, hrne, -, hCv, -⟩ := IsFreeGroup.exists_zpowers_eq_centralizer_singleton hv
+  have hr : ∀ z : FreeGroup Gen, z * v = v * z → ∃ n : ℤ, z = r ^ n := by
+    intro z hz
+    have hmem : z ∈ Subgroup.zpowers r := by
+      rw [← hCv, Subgroup.mem_centralizer_singleton_iff]
+      exact hz
+    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
+    exact ⟨n, hn.symm⟩
   obtain ⟨a, ha⟩ := hr u huv
   obtain ⟨b, hb⟩ := hr (genX⁻¹ * u * genX) hxv
   obtain ⟨c, hc⟩ := hr (genY⁻¹ * u * genY) hyv
-  have hux : genX⁻¹ * u * genX ≠ 1 := by
-    intro hconj
-    apply hu
-    have := congrArg (fun t => genX * t * genX⁻¹) hconj
-    simpa [mul_assoc] using this
-  have huy : genY⁻¹ * u * genY ≠ 1 := by
-    intro hconj
-    apply hu
-    have := congrArg (fun t => genY * t * genY⁻¹) hconj
-    simpa [mul_assoc] using this
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    rw [zpow_zero] at ha
-    exact hu ha
-  have hb0 : b ≠ 0 := by
-    rintro rfl
-    rw [zpow_zero] at hb
-    exact hux hb
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    rw [zpow_zero] at hc
-    exact huy hc
   -- conjugate powers have equal exponents up to sign
   have hab : a.natAbs = b.natAbs := by
-    refine FreeGroup.natAbs_eq_of_conj_zpow (g := genX⁻¹) hrne ha0 hb0 ?_
+    refine FreeGroup.natAbs_eq_of_conj_zpow (g := genX⁻¹) hrne ?_
     rw [inv_inv]
     calc genX⁻¹ * r ^ a * genX = genX⁻¹ * u * genX := by rw [ha]
       _ = r ^ b := hb
   have hac : a.natAbs = c.natAbs := by
-    refine FreeGroup.natAbs_eq_of_conj_zpow (g := genY⁻¹) hrne ha0 hc0 ?_
+    refine FreeGroup.natAbs_eq_of_conj_zpow (g := genY⁻¹) hrne ?_
     rw [inv_inv]
     calc genY⁻¹ * r ^ a * genY = genY⁻¹ * u * genY := by rw [ha]
       _ = r ^ c := hc
@@ -194,16 +173,9 @@ theorem exists_nontrivial_commutator (u v : FreeGroup Gen) (hu : u ≠ 1) (hv : 
   have hY2' : u * genY ^ 2 = genY ^ 2 * u := by
     have := congrArg (fun t => genY ^ 2 * t) hY2
     simpa [mul_assoc] using this
-  -- the centralizer of `u` is cyclic as well
-  obtain ⟨r', hr'⟩ := FreeGroup.exists_zpow_eq_of_mul_comm hu
-  obtain ⟨p, hp⟩ := hr' (genX ^ 2) hX2'.symm
-  obtain ⟨q, hq⟩ := hr' (genY ^ 2) hY2'.symm
-  have hfin : genX ^ 2 * genY ^ 2 = genY ^ 2 * genX ^ 2 := by
-    calc genX ^ 2 * genY ^ 2 = r' ^ p * r' ^ q := by rw [hp, hq]
-      _ = r' ^ (p + q) := (zpow_add r' p q).symm
-      _ = r' ^ (q + p) := by rw [add_comm]
-      _ = r' ^ q * r' ^ p := zpow_add r' q p
-      _ = genY ^ 2 * genX ^ 2 := by rw [hp, hq]
+  -- `genX ^ 2` and `genY ^ 2` both centralise `u ≠ 1`, hence commute
+  have hfin : genX ^ 2 * genY ^ 2 = genY ^ 2 * genX ^ 2 :=
+    IsFreeGroup.commute_trans hX2'.symm hY2' hu
   exact FreeGroup.pow_two_mul_pow_two_of_ne (x := (0 : Gen)) (y := 1) (by decide) hfin
 
 /-- **Lemma 2.8**: if `f` is rigid by translations, some nontrivial word has support of measure at

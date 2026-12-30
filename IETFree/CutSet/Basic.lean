@@ -190,7 +190,7 @@ theorem IsCutSet.cellStarts_eq_coe (hs : IsCutSet f a b s) (i : Fin s.card) :
 
 /-- The enumeration takes values among the cell starts. -/
 theorem IsCutSet.cellStarts_mem (hs : IsCutSet f a b s) (i : Fin s.card) : hs.cellStarts i ∈ s :=
-  (Finset.orderIsoOfFin (s) rfl i).2
+  (Finset.orderIsoOfFin (s) rfl i).property
 
 /-- The enumeration is strictly increasing. -/
 theorem IsCutSet.cellStarts_strictMono (hs : IsCutSet f a b s) : StrictMono hs.cellStarts :=
@@ -441,13 +441,13 @@ noncomputable def IsCutSet.cellPerm (hs : IsCutSet f a b s) (hinj : Function.Inj
   let iso₁ := Finset.orderIsoOfFin (s) rfl
   let iso₂ := Finset.orderIsoOfFin hs.imageStarts (hs.imageStarts_card hinj)
   Equiv.ofBijective
-    (fun i => iso₂.symm ⟨f (iso₁ i), hs.mem_imageStarts.mpr ⟨(iso₁ i).1, (iso₁ i).2, rfl⟩⟩)
+    (fun i => iso₂.symm ⟨f (iso₁ i), hs.mem_imageStarts.mpr ⟨(iso₁ i).val, (iso₁ i).property, rfl⟩⟩)
     ⟨fun i j h => by
       have h' : (⟨f (iso₁ i), _⟩ : ↥hs.imageStarts) = ⟨f (iso₁ j), _⟩ := iso₂.symm.injective h
       have hval : f (iso₁ i) = f (iso₁ j) := congrArg Subtype.val h'
       exact iso₁.injective (Subtype.ext (hinj hval)),
      fun j => by
-      have hy : (iso₂ j : ℝ) ∈ hs.imageStarts := (iso₂ j).2
+      have hy : (iso₂ j : ℝ) ∈ hs.imageStarts := (iso₂ j).property
       obtain ⟨β, hβ, hfβ⟩ := hs.mem_imageStarts.mp hy
       refine ⟨iso₁.symm ⟨β, hβ⟩, ?_⟩
       simp only []
@@ -494,7 +494,7 @@ i))`.** -/
 theorem IsCutSet.image_union {e : Equiv ℝ ℝ} {a b : ℝ} {s : Finset ℝ}
     (hs : IsCutSet (⇑e) a b s) (i : Fin s.card) :
     (⋃ j : {j : Fin s.card // hs.cellPerm e.injective j < hs.cellPerm e.injective i},
-        ⇑e '' Set.Ico (hs.cellStarts j.1) (hs.cellPos (j.1.val + 1)))
+        ⇑e '' Set.Ico (hs.cellStarts j.val) (hs.cellPos (j.val.val + 1)))
       = Set.Ico a (⇑e (hs.cellStarts i)) := by
   have hβi := hs.cellStarts_mem_Ico i
   ext y
@@ -502,19 +502,19 @@ theorem IsCutSet.image_union {e : Equiv ℝ ℝ} {a b : ℝ} {s : Finset ℝ}
   · intro hy
     obtain ⟨j, yimg⟩ := Set.mem_iUnion.mp hy
     obtain ⟨x, hx, rfl⟩ := yimg
-    have hpos : ⇑e (hs.cellStarts j.1) < ⇑e (hs.cellStarts i) :=
-      (hs.cellPerm_lt_iff e.injective).mp j.2
-    have hne' : j.1 ≠ i := fun h => absurd (h ▸ j.2) (lt_irrefl _)
-    have hle := hs.image_cell_le e.injective (i := i) (j := j.1) hne'.symm hpos
+    have hpos : ⇑e (hs.cellStarts j.val) < ⇑e (hs.cellStarts i) :=
+      (hs.cellPerm_lt_iff e.injective).mp j.property
+    have hne' : j.val ≠ i := fun h => absurd (h ▸ j.property) (lt_irrefl _)
+    have hle := hs.image_cell_le e.injective (i := i) (j := j.val) hne'.symm hpos
     have hmap := hs.map_of_mem_cell hx
-    have hxj := hs.cellStarts_mem_Ico j.1
+    have hxj := hs.cellStarts_mem_Ico j.val
     refine ⟨?_, ?_⟩
-    · have : a ≤ ⇑e (hs.cellStarts j.1) := (hs.mapsTo _ hxj).1
+    · have : a ≤ ⇑e (hs.cellStarts j.val) := (hs.mapsTo _ hxj).1
       rw [hmap]; linarith [hx.1]
     · rw [hmap]
-      have hlen : hs.cellLen j.1 = hs.cellPos (j.1.val + 1) - hs.cellStarts j.1 := by
+      have hlen : hs.cellLen j.val = hs.cellPos (j.val.val + 1) - hs.cellStarts j.val := by
         rw [IsCutSet.cellLen_def]
-        rw [hs.cellPos_of_lt j.1.isLt]
+        rw [hs.cellPos_of_lt j.val.isLt]
       linarith [hx.2, hle, hlen]
   · intro hy
     have hy' : y ∈ Set.Ico a b := ⟨hy.1, lt_trans hy.2 (hs.mapsTo _ hβi).2⟩

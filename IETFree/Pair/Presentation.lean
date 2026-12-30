@@ -565,7 +565,7 @@ theorem lt_iff_lt_of_ne_on_ball {d e m : ℕ} (F : Fin m → ParamAffine d e) {q
     have h2 : (F j - F i) q' = F j q' - F i q' := (rfl)
     rw [← h1, ← h2]
     refine sign_congr_on_ball (F j - F i) (fun x hx => ?_) hq hq'
-    rw [AffineMap.coe_sub, Pi.sub_apply]
+    rw [FunLike.coe_sub, Pi.sub_apply]
     exact sub_ne_zero.mpr (Ne.symm (hne i j hij x hx))
   constructor
   · intro hlt
@@ -602,7 +602,7 @@ theorem exists_rank_perm {d e m : ℕ} (F : Fin m → ParamAffine d e) {q₀ : P
       have h1 : (⟨F i q₀, hmem i⟩ : T) = ⟨F j q₀, hmem j⟩ := iso.symm.injective hij
       exact hinj (congrArg Subtype.val h1)
     · intro k
-      obtain ⟨i, -, hi⟩ := Finset.mem_image.mp (iso k).2
+      obtain ⟨i, -, hi⟩ := Finset.mem_image.mp (iso k).property
       refine ⟨i, ?_⟩
       simp only []
       have h1 : (⟨F i q₀, hmem i⟩ : T) = iso k := Subtype.ext hi
@@ -722,32 +722,6 @@ theorem isOpen_simplexRegion (d : ℕ) : IsOpen (simplexRegion d) := by
   have h2 : IsOpen {v : Fin (d - 1) → ℝ | ∑ i, v i < 1} :=
     isOpen_lt (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const
   exact h1.inter h2
-
-/-- **`simplexVolume d` is not the zero measure**: the free region is open, so it has positive
-Lebesgue measure, and `Measure.map` of a nonzero measure is nonzero.  This is what makes the
-almost-everywhere statements of the development non-vacuous. -/
-theorem simplexVolume_ne_zero {d : ℕ} [NeZero d] : simplexVolume d ≠ 0 := by
-  have hpos : 0 < volume (simplexRegion d) := by
-    refine (isOpen_simplexRegion d).measure_pos volume ⟨fun _ => 1 / (2 * d), ?_, ?_⟩
-    · intro i
-      have hd : (0 : ℝ) < d := by exact_mod_cast NeZero.pos d
-      exact div_pos one_pos (by linarith)
-    · rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      have hd : (0 : ℝ) < d := by exact_mod_cast NeZero.pos d
-      have hcast : (((d - 1 : ℕ)) : ℝ) = (d : ℝ) - 1 := by
-        rw [Nat.cast_sub (NeZero.pos d)]; norm_num
-      rw [hcast]
-      have : (0 : ℝ) < 2 * d := by linarith
-      rw [mul_one_div, div_lt_one this]
-      linarith
-  intro h
-  have h2 : volume.restrict (simplexRegion d) = 0 := by
-    rw [simplexVolume] at h
-    exact (Measure.map_eq_zero_iff (measurable_simplexMap d).aemeasurable).mp h
-  have h3 : volume (simplexRegion d) = 0 := by
-    have huniv := congrArg (fun μ : Measure (Fin (d - 1) → ℝ) => μ Set.univ) h2
-    simpa using huniv
-  exact hpos.ne' h3
 
 /-- The free coordinate `q ↦ q.2 j` of the second factor, as an affine function of the
 parameters. -/
@@ -923,7 +897,7 @@ theorem exists_ball_lt_of_lt {d e m : ℕ} (F : Fin m → ParamAffine d e) {q₀
   set W : Set (PReal d e) := {q | ∀ i j : Fin m, i < j → F i q < F j q} with hW
   have hWopen : IsOpen W := by
     have : W = ⋂ (p : {p : Fin m × Fin m // p.1 < p.2}),
-        {q : PReal d e | F p.1.1 q < F p.1.2 q} := by
+        {q : PReal d e | F p.val.1 q < F p.val.2 q} := by
       ext q
       simp only [hW, Set.mem_ofPred_eq, Set.mem_iInter, Subtype.forall]
       constructor

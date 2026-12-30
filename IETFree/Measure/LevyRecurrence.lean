@@ -146,7 +146,7 @@ theorem levy_recurrence {Y : ℕ → Type*} [∀ n, MeasurableSpace (Y n)]
       _ = μ ((Z ∩ W) \ ⋃ n, bad n) := by rw [hbadUnion, add_zero]
   -- pick a good point
   have hne : ((Z ∩ W) \ ⋃ n, bad n).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro h
     rw [h] at hpos
     simp only [measure_empty] at hpos

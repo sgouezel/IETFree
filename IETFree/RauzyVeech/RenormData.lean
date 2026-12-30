@@ -332,7 +332,7 @@ theorem lengthsInBottom_hatLam (P : IETDatum₂ α n) (lam : α → ℝ≥0) :
 
 /-- The cell of the letter `b` in the exchange renormalised at the end of `γ`: the cell of
 `mkIETFun ((vertex P γ).lengthsInBottom (lamAfter P γ lam)) (vertex P γ).perm 0`. -/
-def cellAt (P : IETDatum₂ α n) (γ : List Bool) (lam : α → ℝ≥0) (b : α) : Set ℝ :=
+noncomputable def cellAt (P : IETDatum₂ α n) (γ : List Bool) (lam : α → ℝ≥0) (b : α) : Set ℝ :=
   Set.Ico (leftEnd ((IETDatum₂.vertex P γ).lengthsInBottom (lamAfter P γ lam))
       ((IETDatum₂.vertex P γ).piBottom b))
     (upperEnd ((IETDatum₂.vertex P γ).lengthsInBottom (lamAfter P γ lam))

@@ -79,7 +79,7 @@ theorem measure_eq_of_isClosed [IsFiniteMeasure μ] [IsFiniteMeasure ν]
   -- refinement, iterated
   have href_le ⦃n m : ℕ⦄ (hnm : n ≤ m) : ∀ A, A ∈ P m → ∃ B ∈ P n, A ⊆ B := by
     refine Nat.le_induction (m := n)
-      (P := fun k _ => ∀ A, A ∈ P k → ∃ B ∈ P n, A ⊆ B) ?_ ?_ m hnm
+      (motive := fun k _ => ∀ A, A ∈ P k → ∃ B ∈ P n, A ⊆ B) ?_ ?_ m hnm
     · exact fun A hA => ⟨A, hA, subset_rfl⟩
     · intro k _ ih A hA
       obtain ⟨B, hB, hAB⟩ := href k A hA

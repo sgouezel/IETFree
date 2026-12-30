@@ -50,13 +50,13 @@ theorem isBounded_simplex : Bornology.IsBounded (simplex α) := by
   refine Metric.isBounded_iff.mpr ⟨1, fun x hx y hy => ?_⟩
   have hx1 (a) : (x a : ℝ) ≤ 1 := by
     rw [mem_simplex] at hx
-    have h := Finset.single_le_sum (f := fun a => x a) (fun a _ => (x a).2)
+    have h := Finset.single_le_sum (f := fun a => x a) (fun a _ => (x a).val_nonneg)
       (Finset.mem_univ a)
     rw [hx] at h
     exact_mod_cast h
   have hy1 (a) : (y a : ℝ) ≤ 1 := by
     rw [mem_simplex] at hy
-    have h := Finset.single_le_sum (f := fun a => y a) (fun a _ => (y a).2)
+    have h := Finset.single_le_sum (f := fun a => y a) (fun a _ => (y a).val_nonneg)
       (Finset.mem_univ a)
     rw [hy] at h
     exact_mod_cast h
@@ -64,8 +64,8 @@ theorem isBounded_simplex : Bornology.IsBounded (simplex α) := by
   intro a
   have h1 := hx1 a
   have h2 := hy1 a
-  have h3 : (0 : ℝ) ≤ (x a : ℝ) := (x a).2
-  have h4 : (0 : ℝ) ≤ (y a : ℝ) := (y a).2
+  have h3 : (0 : ℝ) ≤ (x a : ℝ) := (x a).val_nonneg
+  have h4 : (0 : ℝ) ≤ (y a : ℝ) := (y a).val_nonneg
   rw [NNReal.dist_eq, abs_sub_le_iff]
   constructor <;> linarith
 

@@ -15,19 +15,24 @@ This round found exactly one removable site — `WordData.lean:281`,
 `change |A (Fin.last m) + B (Fin.last n)| ≤ 2 * K`, whose goal `rw [abs_le]` already matched — and
 deleted it.
 
+The line numbers were re-pointed once more in `Addendum 264` (HISTORY.md), the documentation audit
+after the Addendum-262 deletions: 31 of the 38 anchors had drifted since Addendum 246 and now name
+the line the `change` occupies in the current tree.  The count did not change — the 38 rows still
+map one-to-one onto the 38 `change` tactics of `IETFree/`.
+
 **38 sites.**
 
 ## `IETFree/CutSet/Measure.lean`
 
-- **`Measure.lean:369`** — `change g (f y) - y = g (f x) - x`
+- **`Measure.lean:348`** — `change g (f y) - y = g (f x) - x`
   deleting it gives: linarith failed to find a contradiction | case refine_5.h1 | s t : Finset ℝ
 
 ## `IETFree/Pair/Block/AeBlockGood.lean`
 
-- **`AeBlockGood.lean:202`** — `change Measure.map ((fun ν : Fin (G.n - 1) → ℝ => simplexMap G.n ν) ∘`
+- **`AeBlockGood.lean:203`** — `change Measure.map ((fun ν : Fin (G.n - 1) → ℝ => simplexMap G.n ν) ∘`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | Measure.map (simplexMap G.n ∘ ⇑(compLenAffine G.s)) ?m.105 | in the target expression
 
-- **`AeBlockGood.lean:308`** — `change BlockGood (G.blockLam hq2 B.k B.hkl B.hln) B.perm`
+- **`AeBlockGood.lean:309`** — `change BlockGood (G.blockLam hq2 B.k B.hkl B.hln) B.perm`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | G.blockLam hq2 B.k ⋯ ⋯ | in the target expression
 
 ## `IETFree/Pair/Block/Endpoints.lean`
@@ -42,84 +47,84 @@ deleted it.
 
 ## `IETFree/Pair/Diophantine.lean`
 
-- **`Diophantine.lean:1056`** — `change C / (Ktot : ℝ) ^ c / ((max (coeffMax a) (coeffMax b) : ℕ) : ℝ) ^ c`
+- **`Diophantine.lean:1047`** — `change C / (Ktot : ℝ) ^ c / ((max (coeffMax a) (coeffMax b) : ℕ) : ℝ) ^ c`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | ∑ i, ↑(a i) * (↑(w i) / u) + ∑ j, ↑(b j) * (↑(w' j) / u) | in the target expression
 
-- **`Diophantine.lean:1146`** — `change (∑ i, (a i : ℝ) * ((w i : ℝ) / u)) + ∑ j, (b j : ℝ) * ((w' j : ℝ) / u) = 0`
+- **`Diophantine.lean:1137`** — `change (∑ i, (a i : ℝ) * ((w i : ℝ) / u)) + ∑ j, (b j : ℝ) * ((w' j : ℝ) / u) = 0`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | ∑ i, ↑(a i) * (↑(w i) / u) + ∑ j, ↑(b j) * (↑(w' j) / u) | in the target expression
 
 ## `IETFree/Pair/GeneratorChange.lean`
 
-- **`GeneratorChange.lean:56`** — `· change (FreeGroup.lift (fun i : Gen => if i = 0 then genY⁻¹ * genX else genY))`
+- **`GeneratorChange.lean:57`** — `· change (FreeGroup.lift (fun i : Gen => if i = 0 then genY⁻¹ * genX else genY))`
   deleting it gives: unsolved goals | case «1» | ⊢ invSubstGen (substGen (FreeGroup.of ((fun i => i) ⟨1, ⋯⟩))) = FreeGroup.of ((fun i => i) ⟨1, ⋯⟩)
 
-- **`GeneratorChange.lean:85`** — `· change (FreeGroup.lift (fun i : Gen => if i = 0 then f else g))`
+- **`GeneratorChange.lean:87`** — `· change (FreeGroup.lift (fun i : Gen => if i = 0 then f else g))`
   deleting it gives: unknown tactic | IETFree/Pair/GeneratorChange.lean:85:15: error: Type mismatch | FreeGroup.lift fun i => if i = 0 then f else g
 
-- **`GeneratorChange.lean:91`** — `· change (FreeGroup.lift (fun i : Gen => if i = 0 then f else g))`
+- **`GeneratorChange.lean:94`** — `· change (FreeGroup.lift (fun i : Gen => if i = 0 then f else g))`
   deleting it gives: IETFree/Pair/GeneratorChange.lean:92:14: error(lean.unknownIdentifier): Unknown identifier `hgen` | IETFree/Pair/GeneratorChange.lean:93:38: error(lean.unknownIdentifier): Unknown identifier `h`
 
-- **`GeneratorChange.lean:100`** — `change FreeGroup.lift (fun i : Gen => if i = 0 then f else g) (substGen w)`
+- **`GeneratorChange.lean:103`** — `change FreeGroup.lift (fun i : Gen => if i = 0 then f else g) (substGen w)`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | (FreeGroup.lift fun i => if i = 0 then f else g) (substGen w) | in the target expression
 
 ## `IETFree/Pair/MeasureTools.lean`
 
-- **`MeasureTools.lean:221`** — `· change h c₁ - c₁ ≠ 0`
+- **`MeasureTools.lean:223`** — `· change h c₁ - c₁ ≠ 0`
   deleting it gives: Invalid `⟨...⟩` notation: The expected type | h.toEquiv (c₁, c₂).1 - (c₁, c₂).1 = 0 → False | is not an inductive type
 
 ## `IETFree/Pair/RobustRelation/LetterData.lean`
 
-- **`LetterData.lean:213`** — `change (withTop (revCut (e := e) σ₀) a) q < (withTop (revCut (e := e) σ₀) b) q`
+- **`LetterData.lean:214`** — `change (withTop (revCut (e := e) σ₀) a) q < (withTop (revCut (e := e) σ₀) b) q`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | (withTop (revCut σ₀) a'.castSucc) q | in the target expression
 
-- **`LetterData.lean:542`** — `change (withTop (revCutR (d := d) (e := e) σ₀) a) q < (withTop (revCutR (d := d) (e := e) σ₀) b) q`
+- **`LetterData.lean:543`** — `change (withTop (revCutR (d := d) (e := e) σ₀) a) q < (withTop (revCutR (d := d) (e := e) σ₀) b) q`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | (withTop (revCutR σ₀) a'.castSucc) q | in the target expression
 
 ## `IETFree/Pair/RobustRelation/WordData.lean`
 
-- **`WordData.lean:153`** — `change |a1 i + a2 i| ≤ K + L`
+- **`WordData.lean:154`** — `change |a1 i + a2 i| ≤ K + L`
   deleting it gives: omega could not prove the goal: | a possible counterexample may satisfy the constraints | j + k - l ≥ 0
 
-- **`WordData.lean:159`** — `change |b1 j + b2 j| ≤ K + L`
+- **`WordData.lean:161`** — `change |b1 j + b2 j| ≤ K + L`
   deleting it gives: omega could not prove the goal: | a possible counterexample may satisfy the constraints | i + k - l ≥ 0
 
-- **`WordData.lean:161`** — `· change f q + g q = _`
+- **`WordData.lean:164`** — `· change f q + g q = _`
   deleting it gives: unsolved goals | case refine_4 | d e : ℕ
 
-- **`WordData.lean:181`** — `· change -(f q) = _`
+- **`WordData.lean:185`** — `· change -(f q) = _`
   deleting it gives: unsolved goals | case refine_4 | d e : ℕ
 
-- **`WordData.lean:196`** — `change f q - g q = f q + -(g q)`
+- **`WordData.lean:201`** — `change f q - g q = f q + -(g q)`
   deleting it gives: `ring_nf` made no progress on the goal
 
-- **`WordData.lean:213`** — `change f q₀ - g q₀ = 0`
+- **`WordData.lean:219`** — `change f q₀ - g q₀ = 0`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | f q₀ | in the target expression
 
-- **`WordData.lean:286`** — `change |A i.castSucc - A (Fin.last m)| ≤ 2 * K`
+- **`WordData.lean:279`** — `change |A i.castSucc - A (Fin.last m)| ≤ 2 * K`
   deleting it gives: omega could not prove the goal: | a possible counterexample may satisfy the constraints | b - c ≥ 0
 
-- **`WordData.lean:292`** — `change |B j.castSucc - B (Fin.last n)| ≤ 2 * K`
+- **`WordData.lean:286`** — `change |B j.castSucc - B (Fin.last n)| ≤ 2 * K`
   deleting it gives: omega could not prove the goal: | a possible counterexample may satisfy the constraints | b - c ≥ 0
 
-- **`WordData.lean:778`** — `· change IsFreeLat (2 * ((L ++ [b]).length : ℤ) + 2) (V.s j)`
+- **`WordData.lean:735`** — `· change IsFreeLat (2 * ((L ++ [b]).length : ℤ) + 2) (V.s j)`
   deleting it gives: No goals to be solved
 
-- **`WordData.lean:782`** — `· change IsFreeLat (2 * ((L ++ [b]).length : ℤ) + 2) (W.s l - V.D i')`
+- **`WordData.lean:738`** — `· change IsFreeLat (2 * ((L ++ [b]).length : ℤ) + 2) (W.s l - V.D i')`
   deleting it gives: unsolved goals | d e : ℕ | inst✝¹ : NeZero d
 
-- **`WordData.lean:788`** — `change V.s V.lz q₀ < V.s V.lo q₀`
+- **`WordData.lean:743`** — `change V.s V.lz q₀ < V.s V.lo q₀`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | V.s V.lz | in the target expression
 
-- **`WordData.lean:801`** — `change C i q₀ - C j q₀ = 0`
+- **`WordData.lean:757`** — `change C i q₀ - C j q₀ = 0`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | (C i) q₀ | in the target expression
 
-- **`WordData.lean:917`** — `change W.s lu.castSucc q - V.D iO q ≤ x`
+- **`WordData.lean:874`** — `change W.s lu.castSucc q - V.D iO q ≤ x`
   deleting it gives: linarith failed to find a contradiction | case refine_1 | d e : ℕ
 
-- **`WordData.lean:938`** — `change W.s lO.succ q - V.D iO q ≤ x`
+- **`WordData.lean:896`** — `change W.s lO.succ q - V.D iO q ≤ x`
   deleting it gives: linarith failed to find a contradiction | d e : ℕ | inst✝¹ : NeZero d
 
-- **`WordData.lean:951`** — `change x + V.D iO q + W.D lO q = x + (W.D lO q + V.D iO q)`
+- **`WordData.lean:910`** — `change x + V.D iO q + W.D lO q = x + (W.D lO q + V.D iO q)`
   deleting it gives: unsolved goals | d e : ℕ | inst✝¹ : NeZero d
 
 ## `IETFree/Pair/Singularity/List.lean`
@@ -132,13 +137,13 @@ deleted it.
 - **`SubintervalTransfer.lean:115`** — `change (Fin.snoc z S ∘ Fin.castSucc : Fin r → ℝ) ∈ Z'`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | Fin.snoc z S ∘ Fin.castSucc | in the target expression
 
-- **`SubintervalTransfer.lean:485`** — `· change 0 < blockLen k (m + 1) x ⟨i.val, by omega⟩ / ∑ j, blockLen k (m + 1) x j`
+- **`SubintervalTransfer.lean:486`** — `· change 0 < blockLen k (m + 1) x ⟨i.val, by omega⟩ / ∑ j, blockLen k (m + 1) x j`
   deleting it gives: 'change' tactic failed, pattern | ∑ i, blockLen k (m + 1) x ⟨↑i, ⋯⟩ / ∑ j, blockLen k (m + 1) x j < 1 | is not definitionally equal to target
 
-- **`SubintervalTransfer.lean:487`** — `· change (∑ i : Fin m, blockLen k (m + 1) x ⟨i.val, by omega⟩`
+- **`SubintervalTransfer.lean:489`** — `· change (∑ i : Fin m, blockLen k (m + 1) x ⟨i.val, by omega⟩`
   deleting it gives: unsolved goals | case refine_2 | n k m : ℕ
 
-- **`SubintervalTransfer.lean:627`** — `change cellLen (n := m + 1) x (0 + j.val) = cellLen (n := m + 1) x j`
+- **`SubintervalTransfer.lean:630`** — `change cellLen (n := m + 1) x (0 + j.val) = cellLen (n := m + 1) x j`
   deleting it gives: Tactic `rewrite` failed: Did not find an occurrence of the pattern | 0 + ?n | in the target expression
 
 ## `IETFree/RauzyVeech/CocycleVolume.lean`
@@ -148,7 +153,7 @@ deleted it.
 
 ## `IETFree/RauzyVeech/MeshShrink.lean`
 
-- **`MeshShrink.lean:185`** — `change Real.toNNReal (w (k + 1) a) = Real.toNNReal (nextR (wnn w) k _ _ a)`
+- **`MeshShrink.lean:177`** — `change Real.toNNReal (w (k + 1) a) = Real.toNNReal (nextR (wnn w) k _ _ a)`
   deleting it gives: unsolved goals | α : Type u_1 | inst✝² : Fintype α
 
 ## `IETFree/Rigidity/Veech.lean`

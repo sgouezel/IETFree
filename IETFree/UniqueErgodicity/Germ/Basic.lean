@@ -70,7 +70,7 @@ variable {D : Set ℝ}
 theorem eq_rightGerm_of_side_true {z : SplitI D} (h : SplitI.side z = true) :
     z = SplitI.rightGerm (D := D) (SplitI.proj z) (SplitI.proj_mem_Icc z) := by
   by_cases hxD : SplitI.proj z ∈ D
-  · have hcoord : z.1.2 ⟨SplitI.proj z, hxD⟩ = true := by
+  · have hcoord : z.val.2 ⟨SplitI.proj z, hxD⟩ = true := by
       rw [SplitI.side, dite_eq_left hxD] at h
       exact h
     exact SplitI.eq_rightGerm_of_coord_true (SplitI.proj_mem_Icc z) hxD rfl hcoord
@@ -85,7 +85,7 @@ theorem eq_rightGerm_of_side_true {z : SplitI D} (h : SplitI.side z = true) :
 theorem eq_leftGerm_of_side_false {z : SplitI D} (h : SplitI.side z = false) :
     z = SplitI.leftGerm (D := D) (SplitI.proj z) (SplitI.proj_mem_Icc z) := by
   by_cases hxD : SplitI.proj z ∈ D
-  · have hcoord : z.1.2 ⟨SplitI.proj z, hxD⟩ = false := by
+  · have hcoord : z.val.2 ⟨SplitI.proj z, hxD⟩ = false := by
       rw [SplitI.side, dite_eq_left hxD] at h
       exact h
     exact SplitI.eq_leftGerm_of_coord_false (SplitI.proj_mem_Icc z) hxD rfl hcoord
@@ -128,13 +128,13 @@ the left germ of the left end carries no mass). -/
 theorem leftGerm_zero_notMem_rightPart_of_mem {D : Set ℝ} (h0 : (0 : ℝ) ∈ D) :
     SplitI.leftGerm (D := D) 0 ⟨le_rfl, zero_le_one⟩ ∉ SplitI.rightPart D := by
   intro hmem
-  have hclosed : IsClosed {z : SplitI D | z.1.2 ⟨0, h0⟩ = true} :=
+  have hclosed : IsClosed {z : SplitI D | z.val.2 ⟨0, h0⟩ = true} :=
     isClosed_eq (SplitI.continuous_coord ⟨0, h0⟩) continuous_const
   have hsub : Set.range (fun x : Set.Ico (0 : ℝ) 1 =>
-      SplitI.rightGerm (D := D) x.1 ⟨x.2.1, le_of_lt x.2.2⟩)
-      ⊆ {z : SplitI D | z.1.2 ⟨0, h0⟩ = true} := by
+      SplitI.rightGerm (D := D) x.val ⟨x.property.1, le_of_lt x.property.2⟩)
+      ⊆ {z : SplitI D | z.val.2 ⟨0, h0⟩ = true} := by
     rintro z ⟨x, rfl⟩
-    exact decide_eq_true_iff.mpr x.2.1
+    exact decide_eq_true_iff.mpr x.property.1
   have h1 := (IsClosed.closure_subset_iff hclosed).mpr hsub hmem
   have h2 : decide ((0 : ℝ) < 0) = true := h1
   simp at h2
@@ -408,7 +408,7 @@ theorem proj_germMapOf (hT : IsCutSet (⇑T) 0 1 s) (z : SplitI (splitSet T s)) 
     SplitI.proj (germMapOf hT z) = germProjOf hT z := (rfl)
 
 theorem coord_germMapOf (hT : IsCutSet (⇑T) 0 1 s) (z : SplitI (splitSet T s))
-    (d : splitSet T s) : (germMapOf hT z).1.2 d = germCoordOf hT z d := (rfl)
+    (d : splitSet T s) : (germMapOf hT z).val.2 d = germCoordOf hT z d := (rfl)
 
 /-- The germs of two equal points of `[0,1]` coincide. -/
 theorem leftGerm_congr {D : Set ℝ} {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
@@ -431,7 +431,7 @@ theorem side_germMapOf (hT : IsCutSet (⇑T) 0 1 s) (z : SplitI (splitSet T s)) 
   · have h1 : SplitI.proj (germMapOf hT z) ∈ splitSet T s := by
       rw [proj_germMapOf]; exact hD
     have h2 : SplitI.side (germMapOf hT z)
-        = (germMapOf hT z).1.2 ⟨SplitI.proj (germMapOf hT z), h1⟩ := by
+        = (germMapOf hT z).val.2 ⟨SplitI.proj (germMapOf hT z), h1⟩ := by
       rw [SplitI.side, dite_eq_left h1]
     rw [h2]
     exact germCoordOf_self hT z hD
@@ -445,9 +445,9 @@ theorem side_germMapOf (hT : IsCutSet (⇑T) 0 1 s) (z : SplitI (splitSet T s)) 
         intro hz
         rw [germProjOf_of_side_false hT hz] at hD
         exact hD (leftLimit_mem_splitSet hT (SplitI.proj_mem_Icc z) hDz)
-      have hz' : SplitI.side z = z.1.2 ⟨SplitI.proj z, hDz⟩ := by
+      have hz' : SplitI.side z = z.val.2 ⟨SplitI.proj z, hDz⟩ := by
         rw [SplitI.side, dite_eq_left hDz]
-      cases hv : z.1.2 ⟨SplitI.proj z, hDz⟩ with
+      cases hv : z.val.2 ⟨SplitI.proj z, hDz⟩ with
       | false => exact absurd (by rw [hz', hv]) hz
       | true => rfl
     · rw [dite_eq_right hDz]
@@ -801,11 +801,11 @@ theorem continuous_germCoordOf (hT : IsCutSet (⇑T) 0 1 s) (d : splitSet T s) :
       by_contra hcon
       have h1 : ⇑T (SplitI.proj z) ∈ splitSet T s := by
         rw [← germProjOf_of_notMem hT hcon, ← hx'def]
-        exact heq ▸ d.2
+        exact heq ▸ d.property
       exact hcon (mem_splitSet_of_apply_mem h1)
     have hx'D : germProjOf hT z ∈ splitSet T s := by
       rw [← hx'def]
-      exact heq ▸ d.2
+      exact heq ▸ d.property
     have hval : germCoordOf hT z d = SplitI.side z := by
       have hd_eq : (⟨germProjOf hT z, hx'D⟩ : splitSet T s) = d := Subtype.ext heq
       rw [← hd_eq]
@@ -884,11 +884,11 @@ part. -/
 theorem mapsTo_range_germMapOf (hT : IsCutSet (⇑T) 0 1 s) :
     Set.MapsTo (germMapOf hT)
       (Set.range (fun x : Set.Ico (0 : ℝ) 1 =>
-        SplitI.rightGerm (D := splitSet T s) x.1 ⟨x.2.1, le_of_lt x.2.2⟩))
+        SplitI.rightGerm (D := splitSet T s) x.val ⟨x.property.1, le_of_lt x.property.2⟩))
       (SplitI.rightPart (splitSet T s)) := by
   rintro _ ⟨x, rfl⟩
-  rw [germMapOf_rightGerm hT x.2]
-  exact SplitI.rightGerm_mem_rightPart (hT.mapsTo x.1 x.2)
+  rw [germMapOf_rightGerm hT x.property]
+  exact SplitI.rightGerm_mem_rightPart (hT.mapsTo x.val x.property)
 
 /-- **Lemma 3.2 + 3.4**: the germ map preserves the right part `[0+, 1-]`. -/
 theorem mapsTo_rightPart_germMapOf (hT : IsCutSet (⇑T) 0 1 s) :

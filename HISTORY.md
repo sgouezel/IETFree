@@ -20067,6 +20067,403 @@ before it, and `lake build` is green (9 172 jobs).  The finding is `results/audi
 
 ---
 
+### Addendum 258: `List.append_prefix_append` deleted — it is a core lemma's `.mpr`
+
+The owner asked whether `List.append_prefix_append` (`ForMathlib/List.lean`) is already in Mathlib.  It
+is not in Mathlib, but its statement is one step from a lemma in **core**:
+
+```lean
+-- Init/Data/List/Sublist.lean:1352
+theorem prefix_self_append_iff {l₁ l₂ l₃ : List α} : l₃ ++ l₁ <+: l₃ ++ l₂ ↔ l₁ <+: l₂
+```
+
+and an `import Mathlib`-only probe answers the project's statement with
+`exact List.prefix_self_append_iff.mpr h` (`exact?`).  So it was the tenth of Addendum 250's "Mathlib
+one-liners" — weaker than the other nine, since its one line is in core and therefore available to any
+Lean project — and the owner's ruling was to delete it and keep the rewrite at the call sites.
+
+**Done.**  The declaration and its docstring are gone, the four sites now name the core lemma:
+`RichPath/NodeHeight.lean:286,290` and `RichPath/LargeLetter.lean:408`
+(`exact List.prefix_self_append_iff.mpr …`) and the `refine` in `RichPath/HeightDichotomy.lean:79`.  The
+module docstring says four facts, not five, and `ForMathlib/` now holds nine in its two modules
+(`NOTES.md` updated).
+
+**The other four lemmas of the file are genuinely absent**: `exact?` closes none of
+`take_succ_eq_of_head`, `exists_head_drop`, `take_succ_getD`, `eq_of_prefix_of_prefix`, and there is no
+`List.IsPrefix.antisymm`/`List.prefix_antisymm`, so the last keeps its two-line
+`IsPrefix.eq_of_length` + `Nat.le_antisymm` proof.
+
+**The path lines: a correction to what I reported first.**  I told the owner that all five "Natural
+home" lines were stale; that was wrong, and the record should say so.  `Mathlib/Data/List/TakeDrop.lean`
+**exists** (195 lines of take/drop lemmas), so three of the five paths were fine as paths.  What *was*
+wrong is the `beside …` clause that followed: it named `List.take_add_one` (core,
+`Init/Data/List/TakeDrop.lean`) and `List.IsPrefix.length_le` (core, `Init/Data/List/Sublist.lean`),
+and the fifth path, `Mathlib/Data/List/Sublist.lean`, does not exist in this Mathlib at all (the file is
+`Mathlib/Data/List/Infix.lean`, and `Mathlib/Data/List/Sublists.lean`, plural, is a different subject).
+The four surviving docstrings now name a lemma that really is in the file they point at:
+`List.take_concat_get'` (twice), `List.cons_getElem_drop_succ`, and `List.IsPrefix.take` /
+`List.IsPrefix.drop` in `Mathlib/Data/List/Infix.lean` — each verified by `grep` in the pinned Mathlib.
+
+**One import fell out.**  With the deleted lemma gone, `ForMathlib/List.lean` no longer needs
+`Mathlib.Data.List.TakeDrop` — the remaining four use only core `List` API plus
+`Mathlib.Data.List.GetD` — and the whole library still builds without it, so the line is gone (the
+standing rule: a line whose deletion keeps the build green is not needed).
+
+**`eq_of_prefix_of_prefix`: the proof is now one line, and there is no Mathlib antisymmetry to use.**
+The owner asked whether the surviving prefix lemma has a shorter proof and whether antisymmetry of
+`<+:` exists already.  Both measured:
+
+* the proof was
+  `List.IsPrefix.eq_of_length h1 (Nat.le_antisymm (List.IsPrefix.length_le h1) (List.IsPrefix.length_le h2))`
+  over two lines.  It is now **one application**: `h1.eq_of_length_le h2.length_le`, since core has
+  `List.IsPrefix.eq_of_length_le : l₁ <+: l₂ → l₂.length ≤ l₁.length → l₁ = l₂`
+  (`Init/Data/List/Sublist.lean`).  Dot notation and the `≤`-form of the length hypothesis together
+  remove the `Nat.le_antisymm` step entirely.
+* **antisymmetry is there, but not under that name, and not as an order.**  `List.IsPrefix.antisymm`,
+  `List.prefix_antisymm` and `List.isPrefix_antisymm` are unknown, and `List` carries no
+  `PartialOrder` instance in this version (`example : PartialOrder (List α) := inferInstance` fails, for
+  `Sublist` as much as for `IsPrefix`), so `le_antisymm` cannot state it.  The statement is instead
+  `List.IsPrefix.eq_of_length_le` (core), with siblings `List.Sublist.eq_of_length_le` and
+  `List.IsInfix.eq_of_length_le` — so the earlier claim that "nothing states antisymmetry of `<+:`" was
+  too strong: nothing *named* that way does, but this does.
+
+With `eq_of_length_le` available, the surviving lemma is one application plus `IsPrefix.length_le` — the
+thinnest of the four, and `exact?` still does not close the bare statement, since the second hypothesis
+has to be turned into a length inequality first.  **The owner's ruling is to keep it, with the short
+proof**: it remains one of the four facts of `ForMathlib/List.lean`, not a candidate for deletion, and
+its docstring's home — `Mathlib/Data/List/Infix.lean`, beside `List.IsPrefix.take`/`.drop` — is where it
+would be proposed.
+
+**Checks.**  `lake build`: 9 172 jobs, exit 0, no warnings.  `runLinter --no-build IETFree` and
+`--no-build Challenge`: clean.  No line over 100 characters, no trailing whitespace.  README anchors
+170, 0 stale.  `IET2.zip` rebuilt, extraction-identical.
+
+---
+
+### Addendum 259: the upgrade to Lean 4.37.0 / Mathlib `6766d27`
+
+The VM's toolchain moved to Lean `v4.37.0` with Mathlib at
+`6766d27c57404d1449a7a0d5e1da2e2ed0dace05` (prebuilt in `/opt/mathlib`, dependencies included), and the
+project was still pinned at `v4.35.0`.
+
+**The pin.**  `lean-toolchain` → `leanprover/lean4:v4.37.0`; `lakefile.toml`'s Mathlib `rev` →
+`6766d27c57404d1449a7a0d5e1da2e2ed0dace05` (the installed checkout is a master commit, not the
+`v4.37.0` tag, which points at `b19a33db…`); `lake-manifest.json` taken to the revisions of
+`/opt/mathlib/lake-manifest.json` for the eight dependencies (`Cli` now `v4.37.0`, the rest as the
+manifest lists them) with `inputRev` equal to the `rev`.  On this machine `.lake/packages/mathlib` was
+a **symlink** to `/opt/mathlib.4.37.0-…` again — read-only for Lake — so it was replaced by a writable
+copy (7.8 G, its nested `.lake/packages`/`.lake/config` removed), and the eight dependency packages
+were copied from `/opt/mathlib/.lake/packages` likewise.  `lake build` accepts the result without
+touching the network.
+
+**The port.**  Twenty-nine `.lean` files changed.  The substantive API changes of this Mathlib:
+
+* **`ℝ≥0` is now `Nonneg ℝ`**, a structure with `val`/`val_nonneg`, not a subtype.  Consequences:
+  `measurable_subtype_coe` and `continuous_subtype_val` no longer apply to it — the measurability and
+  continuity of the coercion are `Nonneg.measurable_val` and `NNReal.continuous_coe`
+  (`Affine.lean`, `Diophantine.lean` ×2, `CocycleVolume.lean`); `Subtype.ext` on `ℝ≥0` becomes
+  `Nonneg.ext` (`Block/Lemma.lean` ×2); and `abbrev ietSplitSet`/`ietRightPart`, `def upSet`/`downSet`/
+  `rightPart`/`cellAt` need `noncomputable`, since their dependencies are.
+* **`Fin.insertNthEquiv_apply` is new** in this Mathlib and states exactly what the local
+  `insertNthEquiv_apply_pair` stated (an equality of functions; the old version took a point).  The
+  local lemma is **deleted** and the three rewrites that used it call Mathlib's (`Diophantine.lean`
+  ×2, `GoodParams.lean` ×1) — the one place where the update made a project lemma redundant.
+* **Deprecated names adopted**: `AffineMap.coe_add/sub/neg` → `FunLike.coe_add/sub/neg` (five files);
+  `MeasureTheory.Measure.smul_apply` → `smul_apply` and `Measure.finsetSum_apply` → `sum_apply`
+  (`Limits.lean`, `RichPathAssembly.lean`); `ENNReal.tsum_le_tsum` → `tsum_le_tsum` (`Diophantine.lean`,
+  whose statement is now the pointwise-order form); `Set.nonempty_iff_ne_empty` →
+  `Set.ne_empty_iff_nonempty` (used as `rw [← …]`, `LevyRecurrence.lean`);
+  `subgroupIsFreeOfIsFree` → `Subgroup.isFreeGroupOfIsFreeGroup` (`Centralizer.lean`);
+  `continuous_subtype_val`/`measurable_subtype_coe` → `continuous_subtypeVal`/`measurable_subtypeVal`
+  where the type really is a subtype (`Split.lean`, `MeasPrep.lean`, `Theorem2.lean`).
+* **`Nat.le_induction`'s motive binder is now `motive`**, not `P` (`RefiningPartition.lean`).
+* A `ProbabilityMeasure` coercion no longer lets `refine measure_mono_null hsub
+  (measure_union_null ?_ ?_)` unify: `Theorem2.lean` rewrites the pair `{a, b}` to `{a} ∪ {b}` first.
+
+**The new linters** (all enabled by `weak.linter.mathlibStandardSet`, hence fatal under
+`warningAsError`):
+
+* `linter.style.numericProjections` — **143** occurrences of `.1`/`.2` on subtypes in 15 files became
+  `.val`/`.property` (the two halves of a subtype: `Basic.lean` 17, `Centralizer.lean` 2, `Split.lean`
+  27, `Step.lean` 4, `SubtypeConv.lean` 4, `Germ/Basic.lean` 20, `Presentation.lean` 3,
+  `BoundedSimplex.lean` 4, `Germ/Iterate.lean` 1, `CocycleVolume.lean` 1, `Theorem2.lean` 16,
+  `Recurrence.lean` 9, `Endpoints.lean` 1, `RichPathAssembly.lean` 28, `Lemma.lean` 6);
+* `linter.longDeclaration` (200 lines) — two 203-line declarations were brought under the limit by
+  compressing three-step tactic sequences onto one line (`IsDiophantine.of_int_combination`,
+  `Diophantine.lean`; `wordData_append_singleton`, `WordData.lean`);
+* `linter.unusedTactic` — a redundant `all_goals` removed (`Diophantine.lean:313`).
+
+**What the update did not bring.**  None of the nine `ForMathlib` facts is now in Mathlib (`exact?`
+closes none of them on the 4.37 environment), nor is `AffineMap.sum_apply`; of the 24 declarations
+living in a Mathlib namespace only `Finset.sum_insertNth` has a namesake (`Fin.sum_insertNth`, a
+different statement).  `MeasureTheory.ae_of_ae_of_absolutelyContinuous` is still worth having although
+its content is one application of `ae_of_ae_map` (which existed before the update too).
+
+**Checked.**  `lake build`: **18 725 jobs, exit 0**, no warnings (`lake build IETFree` alone 6 813);
+`runLinter --no-build IETFree` and `--no-build Challenge` clean; README anchors re-pointed (10 lines)
+and 0 stale; `README.md`, `NOTES.md` and `formalization.yaml` carry the new version.  `IET2.zip`
+rebuilt.
+
+---
+
+### Addendum 260: `IETFree/FreeGroup/` removed — Mathlib 4.37's free-group API carries the proof
+
+The owner asked whether the free-group module could be removed completely and the main proof use
+Mathlib's current free-group API instead.  It can, up to one statement Mathlib does not have, which
+is now proved from the rest of that API.
+
+**What Mathlib 4.37 has.**  `Mathlib/GroupTheory/FreeGroup/Center.lean`, new since 4.35: the
+centralizer of a nontrivial element is cyclic (`IsFreeGroup.isCyclic_centralizer`); two elements
+commute iff they are powers of a common element (`IsFreeGroup.commute_iff_exists_zpow`); free groups
+are commutative-transitive (`IsFreeGroup.commute_trans`); `C(v) = zpowers r` with `v = r ^ n`, `n > 0`
+(`IsFreeGroup.exists_zpowers_eq_centralizer_singleton`); `IsFreeGroup.isCyclic_iff_isMulCommutative`;
+`FreeGroup.eq_of_commute_of_of`; `FreeGroup.centralizer_of` (`C(of a) = zpowers (of a)`);
+`FreeGroup.mem_zpowers_of_iff`; `FreeGroup.center_eq_bot_of_nontrivial`.  With what was already
+there — `FreeGroup.norm` and its inequalities (`Reduce.lean`), the instance
+`HasUniqueRoots (FreeGroup α)` (`CyclicallyReduced.lean`) and the `IsMulTorsionFree` API
+(`Algebra/Group/Torsion.lean`: `zpow_right_inj`, `zpow_eq_one_iff`, `Commute.of_zpow_right`) — that
+covers everything the two deleted modules proved except `natAbs_eq_of_conj_zpow`.
+
+**Deleted.**  `IETFree/FreeGroup/Centralizer.lean` (541 lines) and
+`IETFree/FreeGroup/Commensurable.lean` (179) with their directory, and `IETFree/ListPeriodicity.lean`
+(186), whose five periodicity lemmas lost their only consumer and whose one surviving lemma
+`List.prefix_or_prefix_of_append` moved to `ForMathlib/List.lean` (four facts → five; the two uses
+in `RauzyVeech/RichPath/NodeHeight.lean` unchanged, the import line dropped there and from the
+umbrella).
+
+**What replaced them.**
+
+* `FreeGroup.exists_zpow_eq_of_mul_comm` (LS Prop. 2.19) is gone: its two uses in
+  `Pair/Irreducible.lean` call `IsFreeGroup.exists_zpowers_eq_centralizer_singleton` directly, a
+  local `hr` turning `z ∈ zpowers r` into `∃ n, z = r ^ n` for the three commuting conjugates.
+* `FreeGroup.natAbs_eq_of_conj_zpow` — **the one statement with no Mathlib counterpart** — is
+  reproved without norms and lives in `Pair/MeasureTools.lean`, beside the other `FreeGroup.*`
+  lemmas.  For `n = 0`, `g * q ^ m * g⁻¹ = 1` gives `q ^ m = 1` and `m = 0`
+  (`IsMulTorsionFree.zpow_eq_one_iff`); otherwise, with `C(q) = ⟨a⟩` and `q = a ^ d`, `d > 0`,
+  `g * q * g⁻¹` commutes with `q` (it commutes with `g * q ^ m * g⁻¹ = q ^ n`, and
+  `Commute.of_zpow_right` removes the exponent), so `g * a * g⁻¹` and `g⁻¹ * a * g` lie in
+  `C(q) = ⟨a⟩` (`IsFreeGroup.commute_trans`), say `a ^ j` and `a ^ i`; then
+  `a = g * (g⁻¹ * a * g) * g⁻¹ = a ^ (j * i)` forces `j * i = 1` in the torsion-free group, so
+  `j = ±1`, whence `g * q * g⁻¹ = q ^ j` and `q ^ n = (g * q * g⁻¹) ^ m = q ^ (j * m)`.  The
+  statement is **stronger**: no `[DecidableEq α]`, and no `m ≠ 0`/`n ≠ 0` hypotheses.
+* `FreeGroup.pow_two_mul_pow_two_of_ne` is reproved from `IsFreeGroup.commute_iff_exists_zpow`,
+  `IsFreeGroup.commute_trans`, `FreeGroup.eq_of_commute_of_of` and `zpow_left_injective` (no
+  `[DecidableEq α]` either), also in `Pair/MeasureTools.lean`.
+* `FreeGroup.norm_conj_le` is a `private theorem` of `MeasureTools.lean` (`norm_mul_le` twice and
+  `norm_inv_eq`).
+* `Pair/Irreducible.lean` gets shorter: the last step of Lemma 2.7 is now
+  `IsFreeGroup.commute_trans hX2'.symm hY2' hu` for `hfin`, and the helper hypotheses `hux`, `huy`,
+  `ha0`, `hb0`, `hc0` are deleted (the strengthened `natAbs_eq_of_conj_zpow` makes them dead).
+
+`Pair/MeasureTools.lean` imports `Mathlib.GroupTheory.FreeGroup.Center` and
+`Mathlib.GroupTheory.FreeGroup.CyclicallyReduced` in place of the deleted module; both are necessary
+(without `Center`, `exists_zpowers_eq_centralizer_singleton` is missing; without `CyclicallyReduced`,
+the `IsMulTorsionFree (FreeGroup α)` instance).  `Pair/Irreducible.lean` loses its
+`IETFree.FreeGroup.Centralizer` import.
+
+**Why `ListPeriodicity` went too.**  Its docstring named `FreeGroup/Commensurable.lean` as a user,
+and with `Commensurable` gone the dependency walk leaves all five periodicity lemmas unreachable.
+`prefix_or_prefix_of_append` is a generic `List` fact of the kind `ForMathlib/List.lean` collects,
+and `NodeHeight.lean` already imports that module.
+
+**The numbers this moves.**  122 modules → **119**; 124 `.lean` files with the umbrella and
+`Challenge.lean` → **121**; 46 253 lines in `IETFree/` (`find IETFree -name '*.lean' | xargs wc -l`;
+the zip of Addendum 259 measures 47 059, and the 47 086 quoted by NOTES was Addendum 253's
+pre-upgrade figure); 262 → **253** import lines, at most **7** in one file (`Pair/Irreducible.lean`),
+244 `public import`s; the umbrella 207 → **200** lines; 89 exposed / 33 not → **87 exposed, 32 not**.
+`Reach.lean` was repaired for 4.37 (`env.constants.toList` and `env.getModuleIdxFor?` replace
+`env.const2ModIdx`, and `.congr_eq_*` joins the generated-companion filter) and measures **4 421**
+project declarations (compiler-generated included), **2 673** without `isInternalDetail`, **2 421**
+reached, **252** not reached, **26** hand-written — the 26th being
+`IntervalExchange.simplexRegion_eq_region`, out of the walk since Addendum 254 removed its `@[simp]`
+and now listed with the deliberate API in `NOTES.md`.
+
+**Checks.**  `lake build`: **18 719 jobs, exit 0**, no warnings (`lake build IETFree` alone **6 807**);
+the two `#print axioms` lines unchanged (`[propext, Classical.choice, Quot.sound]`, both roots);
+`runLinter --no-build IETFree` and `--no-build Challenge`: clean; `lake shake --keep-public --explain
+IETFree` re-run read-only: no `remove` suggestion in a file this addendum touched, the rest of its
+`remove` list being the previously discussed families (eight `NNRealPreprocessor`, nine
+`IETFree.ForMathlib` lines, one `Probability` in `MeasPrep`), and its `add` suggestions the usual
+`Mathlib.Tactic.TypeStar` / `Aesop.Main`; README anchors re-pointed (21 lines), 170 anchors, 0 stale;
+`README.md`, `NOTES.md` and `formalization.yaml` updated (module, line and import counts, the
+`ListPeriodicity` row, and `commute_of_zpow_eq` dropped from the Ultramath list).  `Challenge.lean`
+and `comparator.json` untouched; `lake comparator` not run — a run after the 4.37 upgrade is
+available on request.  `IET2.zip` rebuilt.
+
+---
+
+### Addendum 261: the deletion test on the 26 hand-written unreachable declarations
+
+After Addendum 260 the owner asked to check that everything that remains is used in the proof of the
+main theorem.  The walk was re-run and every hand-written declaration it reports as unreached was
+deleted in turn — declaration, docstring and attributes removed from its file, `lake build`, then
+the file restored and rebuilt (`.scratch/audit/run_tests.py`, logs beside it).  The result:
+
+* **every module is used**: all 119 modules of `IETFree/` carry at least one declaration reached from
+  the two roots (`.scratch/audit/modcheck.lean`: 2 421 of the 2 673 hand-written declarations
+  reached, 252 not reached, 26 hand-written);
+* **of the 26, only the `CoeFun` instance `IET.instCoeFunForallReal` is needed by the build**:
+  deleting it fails `IET.lean` itself (`Function expected at`, `f x`, line 922);
+* the two structure fields `Pair.GoodRegion.subset_good` and `Pair.IsCompPresentation.g_transl` are
+  part of the structures the proof works with, not independent declarations;
+* **the other 23 can all be deleted with the whole 18 719-job build green**: the `@[simp]` lemma
+  `IETDatum₂.ofPerm_piTop` and the three `local instance DecidablePred`s
+  `RichPath.{stopEvDecidable, goodDecidable, badDecidable}` (contrary to Addendum 252, neither the
+  simplifier nor typeclass search needs them), `simplexRegion_eq_region`, `Pair.simplexVolume_ne_zero`,
+  `Pair.smallCoeffs`, `Pair.mem_smallCoeffs`, `Pair.isClosed_badParam`, `Pair.forall_goodParams_iff`,
+  `Pair.vanishesAt_of_goodParams`, `Pair.IsFreeLat.eq_zero_of_vanishes`,
+  `Pair.evalWord_eventually_eq_one_of_goodParams`, the nine `GoodParams` §2–§4 declarations
+  (`volume_eq_zero_intLinear_eq`, `volume_eq_zero_relReal`, `compl_iUnion_goodParamsAt_subset`,
+  `volume_iUnion_relReal_eq_zero`, `volume_compl_iUnion_goodParamsAt`,
+  `measure_compl_iUnion_goodParamsAt`, `relation_of_good_at`, `relation_of_good_simplexMap_at`,
+  `comb_simplexMap_eq_zero_of_good_at`) and `RauzyVeech.colSumInt_cast`.
+
+So the README's sentence "so is every declaration of the library except ... a short list applied
+definitionally ... deleting any of them breaks the build" does not hold for these 23 — they are the
+declarations Addendum 252 kept as documented API or as the paper's own argument.  Nothing was
+deleted in this addendum: the tree is as Addendum 260 left it, and `NOTES.md` carries the corrected
+classification.
+
+**Checks.** Each deletion was a full `lake build`, followed by restoring the file and a green
+rebuild; the restored tree builds 18 719 jobs.  The only files left from the experiment are under
+`.scratch/audit/`.
+
+---
+
+### Addendum 262: the 23 declarations no proof uses are deleted
+
+The owner asked whether the 23 declarations Addendum 261 had shown removable are used for the proof
+of `exists_isOpen_ae_exists_nontrivial_evalWordEquiv_eq_one`; if not, to remove them.  They are not:
+that theorem was one of the two roots of the walk (with `IntervalExchange.main`), so none of them is
+reached from it, and the deletion test was a full `lake build`.  They are gone.
+
+**Deleted (23).**  `IET.lean`: `simplexRegion_eq_region`.  `TopBotFormalism.lean`:
+`IETDatum₂.ofPerm_piTop`.  `Pair/Presentation.lean`: `simplexVolume_ne_zero`.
+`Pair/ReductionData.lean`: `smallCoeffs`, `mem_smallCoeffs`, `isClosed_badParam`.
+`Pair/RobustRelation/GoodParams.lean`: §2–§4 entire — `volume_eq_zero_intLinear_eq`,
+`volume_eq_zero_relReal`, `compl_iUnion_goodParamsAt_subset`, `volume_iUnion_relReal_eq_zero`,
+`volume_compl_iUnion_goodParamsAt`, `measure_compl_iUnion_goodParamsAt`, `relation_of_good_at`,
+`relation_of_good_simplexMap_at`, `comb_simplexMap_eq_zero_of_good_at` (411 → 73 lines; only §1,
+`ae_goodParamsAt_all_large`, stays).  `Pair/RobustRelation/WordData.lean`:
+`IsFreeLat.eq_zero_of_vanishes`, `forall_goodParams_iff`, `vanishesAt_of_goodParams`.
+`Pair/RobustRelation/Robustness.lean`: `evalWord_eventually_eq_one_of_goodParams`.
+`RauzyVeech/MeshShrink.lean`: `colSumInt_cast`.  `RauzyVeech/RichPath/Stopping.lean`: the three
+`local instance DecidablePred`s `stopEvDecidable`, `goodDecidable`, `badDecidable`
+(`stopPredDecidable` stays — the `filter` of `StopFam` uses it).
+
+**What was rewritten.**  The module docstrings of `GoodParams.lean` (Contents, and the "nothing in
+§2–§4 is on the main proof path" paragraph) and of `Robustness.lean` (the threshold form dropped from
+its summary); the docstrings of `ReductionData.lean` §"the small coefficient vectors", `IsBadParam`,
+`colSumInt` (`MeshShrink`), `VanishesAt`, the `StopPred` decidability instance, and the
+`IET.lean`/`SimplexVolume.lean` mentions of `simplexRegion_eq_region`; `main`'s docstring
+(`ChallengeSolved.lean`) loses the `simplexVolume_ne_zero` parenthetical.  In the documents:
+`README.md` (the "every declaration is used" paragraph now names only the `CoeFun` instance and the
+two structure fields as the exceptions the walk does not reach, and gives the walk's numbers; the
+remark's table row drops the threshold form), `formalization.yaml` (the remark's note no longer
+names `Pair.forall_goodParams_iff` or `Pair.evalWord_eventually_eq_one_of_goodParams`), `NOTES.md`
+(the prune table and the "what was deleted" paragraph).
+
+**What the walk says now.**  `Reach.lean`: 4 386 declarations with compiler-generated ones
+included, 2 650 with `isInternalDetail` dropped, 2 421 reached from the two roots, 229 not reached
+— the 226 generated companions and **3 hand-written** declarations, `IET.instCoeFunForallReal` (the
+`CoeFun (IET a b) (ℝ → ℝ)` instance; deleting it fails `IET.lean`) and the structure fields
+`Pair.GoodRegion.subset_good`, `Pair.IsCompPresentation.g_transl`.  So every declaration of the
+library is reached from the two roots except the remark's own (proved from `main`, as before) and
+those three, which the build needs.
+
+**Numbers.**  119 modules; 45 780 lines (46 253 − 473); 253 import lines, unchanged — `lake shake
+--keep-public --explain IETFree` returns the same 16 `remove` suggestions as before, none of them a
+line it did not already flag (in particular the `GoodParams` import of `WordData.lean` stays
+necessary: `OpenSet.lean` reaches `ae_goodParamsAt_all_large` through it).
+
+**Checks.**  `lake build`: **18 719 jobs, exit 0**, no warnings; the two `#print axioms` lines
+unchanged (`[propext, Classical.choice, Quot.sound]` for `main` and for the remark's conclusion);
+`runLinter --no-build IETFree` and `--no-build Challenge`: clean; README anchors re-pointed (24
+lines), 170 anchors, 0 stale; `Challenge.lean` and `comparator.json` untouched; `lake comparator`
+not run; `IET2.zip` rebuilt, extraction-identical.
+
+---
+
+### Addendum 263: `lake comparator` on the 4.37 tree — passes
+
+The owner asked for the comparator run offered at the end of Addendum 260: the first run on Lean
+4.37.0 / Mathlib `6766d27` and on the tree of Addendum 262.
+
+**The VM's `/run/user` is missing, and the stock invocation fails at once.**  `lake comparator`
+gave `bwrap: Can't mkdir /run/user: Read-only file system` (exit 1 after 0.04 s): Lean core's
+sandbox always passes `--tmpfs /run/user` after `--ro-bind / /`, and here `/run/user` does not exist
+and cannot be created under the read-only bind.  The run was made with `COMPARATOR_BWRAP` pointing
+at `.scratch/audit/bwrap-wrap.sh`, a wrapper that drops that one `--tmpfs /run/user` argument (there
+is nothing there to hide) and executes `/usr/bin/bwrap` with the rest of the command line unchanged;
+`comparator.json` and the build were not touched.
+
+**The result.**  `lake comparator`, exit 0 in 64.7 s:
+`Build completed successfully (18477 jobs)` for `Challenge` in the sandbox, `Replayed
+IETFree.ChallengeSolved` (6 804 jobs), the two `#print axioms` lines as in the build
+(`[propext, Classical.choice, Quot.sound]` for both `IntervalExchange.main` and
+`IntervalExchange.Pair.exists_isOpen_ae_exists_nontrivial_evalWordEquiv_eq_one`), then
+`Running Lean default kernel on solution`, **`Lean default kernel accepts the solution`** and
+**`Your solution is okay!`**  The export lists the three targets of `comparator.json`
+(`IntervalExchange.coe_mkIETEquiv`, `IntervalExchange.main`,
+`IntervalExchange.Pair.exists_isOpen_ae_exists_nontrivial_evalWordEquiv_eq_one`) and the definition
+hole `IntervalExchange.mkIETEquiv`.  `enable_nanoda` stays `false` in `comparator.json`, as before.
+The log is `.scratch/audit/comparator-262.log`; `NOTES.md`'s comparator bullet carries the
+`COMPARATOR_BWRAP` workaround.
+
+---
+
+### Addendum 264: documentation audit, and the zip rebuilt
+
+The owner asked to check that the README and all the documentation are accurate.  The audit read
+`README.md`, `NOTES.md`, `formalization.yaml`, `CHANGE-AUDIT.md` and every comment and docstring of
+the Lean sources against the tree, with three mechanical checks: every backticked identifier matched
+against the 478 600 constants of the `IETFree` environment (the scan of Addendum 169, re-run), the
+README anchors (`anchors.py --check`), and the YAML's `lean:`/`module:` fields resolved against the
+sources.  Fixes:
+
+* **README.md** — `46 253` lines → **45 779** (after Addendum 262 and the import deleted below;
+  import lines 253 → **252**), `TowerStep.VV` → `TowerStep.datumAt` (renamed in the C40 pass), the
+  comparator paragraph now records the 4.37 re-run (Addendum 263) beside the first run and its
+  `~80 s` → `~65 s`.
+* **NOTES.md** — `PosBlocks` → `PosBlock`; `IterOK` → `IsRauzyPath` in the node-tower paragraph; the
+  alphabet paragraph no longer claims `card_ge_two` stays (deleted in Addendum 232) and names
+  `one_le_card_cast` as the surviving `ℝ`-valued form; the size, import and public-import counts
+  updated (45 779 / 252 / 243); the `lake shake` bullet records the removal below.
+* **formalization.yaml** — the Lemma 2.7 alignment note names Mathlib's
+  `commutatorElement_eq_one_iff_mul_comm` in place of the deleted `commWord_eq_one_iff`; the
+  `automation` record notes that `exists_lattice_displacement` and `rotate_cyclically_reduced`,
+  landed the same way, have since been pruned.
+* **CHANGE-AUDIT.md** — 31 of the 38 row anchors had drifted since Addendum 246 (the Addendum-262
+  deletions among the causes; an independent audit member of the swarm listed the same 31).  All
+  re-pointed to the line the `change` occupies now, and the header records the re-pointing.  The
+  count 38 and the one-to-one correspondence with the 38 `change` tactics are unchanged.
+* **Docstrings and comments** — `MainComponents.lean` names `RauzyVeech/PosBlock.lean` (not
+  `PosBlocks.lean`); `AeBlockGood.lean`'s comment says `G.blockLam` (not `blockLamAt`, which does not
+  exist); `Stopping.lean`'s module docstring no longer promises `Decidable` instances for
+  `StopEv`/`Good`/`Bad` (deleted in Addendum 262; `StopPred`'s instance stays).
+* **One import line deleted**: `MeasPrep.lean`'s `public import
+  Mathlib.MeasureTheory.Measure.Typeclasses.Probability` compiled without it and the whole `lake
+  build` stayed green, so it violated the "every import line is necessary" rule; it is gone.  With
+  it removed, `lake shake --keep-public --explain IETFree` reports only the two known families (the
+  eight `NNRealPreprocessor` and the nine `public import IETFree.ForMathlib.…` lines, all verified
+  false positives earlier).
+
+**Independent check.**  An Ultramath swarm (six members on `deepseek/deepseek-v4.1-flash`, id
+`smy95hb0u`) ran on the same question in parallel; its CHANGE-AUDIT direction produced a complete
+report on the 31 drifted anchors plus the two header claims (`CHANGE-AUDIT.md:13`, `NOTES.md:134`),
+all confirmed and fixed here.  Five of the six members exhausted their step budget without a report;
+their working files are under `.ultramath/smy95hb0u/`.  The backtick scan, anchors and YAML checks
+above were run by hand after those findings.
+
+**Checks.**  `lake build`: 18 719 jobs, exit 0, no warnings; `runLinter --no-build IETFree
+Challenge`: clean; README anchors 170, 0 stale; `formalization.yaml` parses (8 `sources`, 22
+alignment entries matching the 22 rows of the README table in order and status); `Reach.lean`
+unchanged (2 650 declarations, 2 421 reached, 229 unreached, 3 hand-written); `Challenge.lean` and
+`comparator.json` untouched and `lake comparator` not re-run (no interface moved); `IET2.zip`
+rebuilt, extraction-identical.
+
+---
+
 # Part II — the Masur–Veech campaigns (verbatim records, blueprints and graphs)
 
 The two campaigns were carried out in a **separate Lake project** at the repository root, beside

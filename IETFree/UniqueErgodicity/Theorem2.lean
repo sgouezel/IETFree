@@ -68,11 +68,12 @@ theorem unitMeas_singleton (x : ℝ) : unitMeas {x} = 0 := by
 
 /-- The split set of the exchange `mkIETEquiv lam π 0`, for the cut set
 `mkIETCuts lam 0 1`. -/
-abbrev ietSplitSet {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0) (π : Equiv.Perm (Fin n)) : Set ℝ :=
+noncomputable abbrev ietSplitSet {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0)
+    (π : Equiv.Perm (Fin n)) : Set ℝ :=
   splitSet (mkIETEquiv lam π 0) (mkIETCuts lam 0 1)
 
 /-- The right part `[0⁺, 1⁻]` of the split interval of that exchange. -/
-abbrev ietRightPart {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0) (π : Equiv.Perm (Fin n)) :
+noncomputable abbrev ietRightPart {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0) (π : Equiv.Perm (Fin n)) :
     Set (SplitI (ietSplitSet lam π)) :=
   SplitI.rightPart (ietSplitSet lam π)
 
@@ -85,7 +86,7 @@ noncomputable abbrev ietGermRight {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0)
 theorem continuous_ietGermRight {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0)
     (π : Equiv.Perm (Fin n)) (hsum : (∑ i, (lam i : ℝ)) ≤ 1) :
     Continuous (ietGermRight lam π hsum) :=
-  Continuous.subtype_mk ((continuous_germMap lam π hsum).comp continuous_subtype_val) _
+  Continuous.subtype_mk ((continuous_germMap lam π hsum).comp continuous_subtypeVal) _
 
 /-! ## The total section of the right part along `[0, 1)` -/
 
@@ -137,8 +138,8 @@ theorem measurable_germSectionIco {D : Set ℝ} : Measurable (germSectionIco (D 
   Measurable.subtype_mk (measurable_rightGerm_comp measurable_clampIco clampIco_mem_Icc)
 
 theorem proj_germSectionIco {D : Set ℝ} {x : ℝ} (hx : x ∈ Set.Ico (0 : ℝ) 1) :
-    SplitI.proj (germSectionIco (D := D) x).1 = x := by
-  have h1 : (germSectionIco (D := D) x).1
+    SplitI.proj (germSectionIco (D := D) x).val = x := by
+  have h1 : (germSectionIco (D := D) x).val
       = SplitI.rightGerm (D := D) (clampIco x) (clampIco_mem_Icc x) := (rfl)
   rw [h1, SplitI.proj_rightGerm, clampIco_eq_self hx]
 
@@ -162,8 +163,8 @@ theorem rightGerm_one_notMem_rightPart {D : Set ℝ} (h1 : (1 : ℝ) ∈ D) :
   obtain ⟨z, hzU, y, rfl⟩ :=
     mem_closure_iff.mp hmem (SplitI.upSet (D := D) 1 ⟨zero_le_one, le_rfl⟩)
       (SplitI.isOpen_upSet ⟨zero_le_one, le_rfl⟩ h1) (Or.inr rfl)
-  have hy : (1 : ℝ) ≤ y.1 := SplitI.le_proj_of_mem_upSet hzU
-  exact absurd hy (not_le.mpr y.2.2)
+  have hy : (1 : ℝ) ≤ y.val := SplitI.le_proj_of_mem_upSet hzU
+  exact absurd hy (not_le.mpr y.property.2)
 
 /-! ## The iterate bridge for the left germs -/
 
@@ -203,7 +204,7 @@ theorem map_proj_eq_unitMeas_of_invariant {n : ℕ} [NeZero n] (lam : Fin n → 
     (ν : ProbabilityMeasure ↥(ietRightPart lam π))
     (hν : (ν : Measure ↥(ietRightPart lam π)).map (ietGermRight lam π h.le)
       = (ν : Measure ↥(ietRightPart lam π))) :
-    (ν : Measure ↥(ietRightPart lam π)).map (fun z => SplitI.proj z.1) = unitMeas :=
+    (ν : Measure ↥(ietRightPart lam π)).map (fun z => SplitI.proj z.val) = unitMeas :=
   haveI : Countable (ietSplitSet lam π) := splitSet_countable _ _
   by
   have hT : IsCutSet (⇑(mkIETEquiv lam π 0)) 0 1 (mkIETCuts lam 0 1) := isCutSet_mkIET lam π h.le
@@ -223,11 +224,11 @@ theorem map_proj_eq_unitMeas_of_invariant {n : ℕ} [NeZero n] (lam : Fin n → 
         = ((ν : Measure ↥(ietRightPart lam π)).map Subtype.val).map (germMap lam π h.le) := by
           rw [hν₀']
       _ = (ν : Measure ↥(ietRightPart lam π)).map (germMap lam π h.le ∘ Subtype.val) :=
-          Measure.map_map (continuous_germMap lam π h.le).measurable measurable_subtype_coe
+          Measure.map_map (continuous_germMap lam π h.le).measurable measurable_subtypeVal
       _ = (ν : Measure ↥(ietRightPart lam π)).map
             (Subtype.val ∘ ietGermRight lam π h.le) := (rfl)
       _ = ((ν : Measure ↥(ietRightPart lam π)).map (ietGermRight lam π h.le)).map
-            Subtype.val := (Measure.map_map measurable_subtype_coe hgr).symm
+            Subtype.val := (Measure.map_map measurable_subtypeVal hgr).symm
       _ = (ν : Measure ↥(ietRightPart lam π)).map Subtype.val := by
           rw [hν]
       _ = (ν₀ : Measure _) := by rw [hν₀']
@@ -289,8 +290,8 @@ theorem map_proj_eq_unitMeas_of_invariant {n : ℕ} [NeZero n] (lam : Fin n → 
         rintro z hz
         have hz1 : (z : SplitI (ietSplitSet lam π))
             = SplitI.leftGerm (D := ietSplitSet lam π) 0 hcIcc := by simpa using hz
-        exact leftGerm_zero_notMem_rightPart lam π h.le (by rw [← hz1]; exact z.2)
-      rw [hν₀', Measure.map_apply measurable_subtype_coe (measurableSet_singleton _), hempty,
+        exact leftGerm_zero_notMem_rightPart lam π h.le (by rw [← hz1]; exact z.property)
+      rw [hν₀', Measure.map_apply measurable_subtypeVal (measurableSet_singleton _), hempty,
         measure_empty]
     · have hcIoc : c ∈ Set.Ioc (0 : ℝ) 1 := ⟨lt_of_le_of_ne hcIcc.1 (Ne.symm hc0), hcIcc.2⟩
       exact measure_singleton_eq_zero_of_injOn_orbit (germMap lam π h.le)
@@ -324,7 +325,13 @@ theorem map_proj_eq_unitMeas_of_invariant {n : ℕ} [NeZero n] (lam : Fin n → 
         exact Or.inr (rightGerm_congr _ ⟨zero_le_one, le_rfl⟩ hz)
       · rw [hz']
         exact Or.inl (leftGerm_congr _ ⟨zero_le_one, le_rfl⟩ hz)
-    refine measure_mono_null hsub (measure_union_null ?_ ?_)
+    refine measure_mono_null hsub ?_
+    rw [show ({SplitI.leftGerm (D := ietSplitSet lam π) 1 ⟨zero_le_one, le_rfl⟩,
+          SplitI.rightGerm (D := ietSplitSet lam π) 1 ⟨zero_le_one, le_rfl⟩} : Set _)
+        = {SplitI.leftGerm (D := ietSplitSet lam π) 1 ⟨zero_le_one, le_rfl⟩} ∪
+          {SplitI.rightGerm (D := ietSplitSet lam π) 1 ⟨zero_le_one, le_rfl⟩} by
+      ext x; simp [or_comm]]
+    refine measure_union_null ?_ ?_
     · exact measure_singleton_eq_zero_of_injOn_orbit (germMap lam π h.le)
         (germMap_inj lam π h.le) (continuous_germMap lam π h.le).measurable hν₀inv _
         (germMapOf_orbit_infinite hT hH2 ⟨zero_lt_one, le_rfl⟩ (one_mem_splitSet _ _))
@@ -339,8 +346,8 @@ theorem map_proj_eq_unitMeas_of_invariant {n : ℕ} [NeZero n] (lam : Fin n → 
         have hz1 : (z : SplitI (ietSplitSet lam π))
             = SplitI.rightGerm (D := ietSplitSet lam π) 1 ⟨zero_le_one, le_rfl⟩ := by
           simpa using hz
-        exact hnotmem (by rw [← hz1]; exact z.2)
-      rw [hν₀', Measure.map_apply measurable_subtype_coe (measurableSet_singleton _), hempty,
+        exact hnotmem (by rw [← hz1]; exact z.property)
+      rw [hν₀', Measure.map_apply measurable_subtypeVal (measurableSet_singleton _), hempty,
         measure_empty]
   have hIco : ((ν₀ : Measure (SplitI (ietSplitSet lam π))).map
         (SplitI.proj (D := ietSplitSet lam π))) (Set.Ico (0 : ℝ) 1) = 1 := by
@@ -374,7 +381,7 @@ theorem map_proj_eq_unitMeas_of_invariant {n : ℕ} [NeZero n] (lam : Fin n → 
         (SplitI.proj (D := ietSplitSet lam π)) = unitMeas :=
     hH1 ⟨((ν₀ : Measure (SplitI (ietSplitSet lam π)))).map
         (SplitI.proj (D := ietSplitSet lam π)), hprob⟩ htrans hIco
-  rw [hν₀', Measure.map_map measurable_proj measurable_subtype_coe] at hfinal
+  rw [hν₀', Measure.map_map measurable_proj measurable_subtypeVal] at hfinal
   exact hfinal
 
 /-- **Theorem 4.11, uniqueness half**: the only probability on the compact space `[0⁺, 1⁻]`
@@ -394,8 +401,8 @@ theorem uniqueErgodicOn_rightPart {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0)
   by
   have hpush := map_proj_eq_unitMeas_of_invariant lam π h hH1 ν hν
   exact lift_unique_on_Ico (lam := unitMeas) unitMeas_singleton (ietSplitSet lam π)
-    (splitSet_countable _ _) (fun z : ↥(ietRightPart lam π) => SplitI.proj z.1)
-    (germSectionIco (D := ietSplitSet lam π)) (measurable_proj.comp measurable_subtype_coe)
+    (splitSet_countable _ _) (fun z : ↥(ietRightPart lam π) => SplitI.proj z.val)
+    (germSectionIco (D := ietSplitSet lam π)) (measurable_proj.comp measurable_subtypeVal)
     (fun x hx => proj_germSectionIco hx) measurable_germSectionIco
     (fun z z' hz hzD => Subtype.ext (SplitI.eq_of_proj_eq_of_notMem hz hzD)) hpush unitMeas_Ico
 
@@ -451,9 +458,9 @@ theorem uniformBirkhoff_mkIET1 {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0)
     exact h1.trans h2.symm
   -- the two limits agree
   have hint (ψ : SplitI (ietSplitSet lam π) → ℝ) (hψ : Continuous ψ) :
-      ∫ w, ψ w.1 ∂(μ₀ : Measure ↥(ietRightPart lam π))
+      ∫ w, ψ w.val ∂(μ₀ : Measure ↥(ietRightPart lam π))
         = ∫ z, ψ z ∂((μ₀ : Measure ↥(ietRightPart lam π)).map Subtype.val) := by
-    exact (integral_map measurable_subtype_coe.aemeasurable hψ.aestronglyMeasurable).symm
+    exact (integral_map measurable_subtypeVal.aemeasurable hψ.aestronglyMeasurable).symm
   -- Tool 1 on `[0⁺, 1⁻]`, transported to the whole split interval
   have hconv (ψ : SplitI (ietSplitSet lam π) → ℝ) (hψ : Continuous ψ) (ε : ℝ) (hε : 0 < ε) :
       ∃ N : ℕ, 0 < N ∧ ∀ n ≥ N, ∀ z ∈ SplitI.rightPart (ietSplitSet lam π),
@@ -461,10 +468,10 @@ theorem uniformBirkhoff_mkIET1 {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0)
           - ∫ z, ψ z ∂((μ₀ : Measure ↥(ietRightPart lam π)).map Subtype.val)| ≤ ε := by
     have h := forall_mem_rightPart_of_subtype (germMap lam π hsum.le)
       (mapsTo_rightPart lam π hsum.le) ψ
-      (c := ∫ w, ψ w.1 ∂(μ₀ : Measure ↥(ietRightPart lam π)))
+      (c := ∫ w, ψ w.val ∂(μ₀ : Measure ↥(ietRightPart lam π)))
       (fun ε hε => Measure.tendsto_uniform_birkhoffAverage (ietGermRight lam π hsum.le)
-        (continuous_ietGermRight lam π hsum.le) μ₀ huniq (fun w => ψ w.1)
-        (hψ.comp continuous_subtype_val) ε hε)
+        (continuous_ietGermRight lam π hsum.le) μ₀ huniq (fun w => ψ w.val)
+        (hψ.comp continuous_subtypeVal) ε hε)
     rw [hint ψ hψ] at h
     exact h ε hε
   -- the exchange and its equivariance with the germ map
@@ -481,16 +488,16 @@ theorem uniformBirkhoff_mkIET1 {n : ℕ} [NeZero n] (lam : Fin n → ℝ≥0)
       = unitMeas.map (germSectionIco (D := ietSplitSet lam π)) := by
     rw [hμ₀]
     exact ProbabilityMeasure.coe_mk _ _
-  have hae : (fun x => SplitI.proj (germSectionIco (D := ietSplitSet lam π) x).1)
+  have hae : (fun x => SplitI.proj (germSectionIco (D := ietSplitSet lam π) x).val)
       =ᵐ[unitMeas] id := by
     filter_upwards [ae_restrict_mem measurableSet_Ico] with x hx using proj_germSectionIco hx
   calc ((μ₀ : Measure ↥(ietRightPart lam π)).map Subtype.val).map SplitI.proj
       = (unitMeas.map (germSectionIco (D := ietSplitSet lam π))).map
           (SplitI.proj ∘ Subtype.val) := by
-        rw [hμ₀', Measure.map_map measurable_proj measurable_subtype_coe]
+        rw [hμ₀', Measure.map_map measurable_proj measurable_subtypeVal]
     _ = unitMeas.map
           ((SplitI.proj ∘ Subtype.val) ∘ germSectionIco (D := ietSplitSet lam π)) :=
-        Measure.map_map (measurable_proj.comp measurable_subtype_coe) measurable_germSectionIco
+        Measure.map_map (measurable_proj.comp measurable_subtypeVal) measurable_germSectionIco
     _ = unitMeas.map id := Measure.map_congr hae
     _ = unitMeas := Measure.map_id
 
@@ -552,10 +559,10 @@ theorem exists_uniform_birkhoff (f : IET 0 1) (hue : UniqueErgodic f) (S : Set �
         le_trans (le_max_right _ _) hmax, lt_of_lt_of_le hmin (min_le_right _ _)⟩
   -- the closed over-approximation `⋃ [max a 0, min b 1]` of `T`
   have hclosed : IsClosed (⋃ p ∈ P, Set.Icc (max p.1 0) (min p.2 1)) := by
-    have h : IsClosed (⋃ p : {p : ℝ × ℝ // p ∈ P}, Set.Icc (max (p.1).1 0) (min (p.1).2 1)) :=
+    have h : IsClosed (⋃ p : {p : ℝ × ℝ // p ∈ P}, Set.Icc (max (p.val).1 0) (min (p.val).2 1)) :=
       isClosed_iUnion_of_finite (fun p => isClosed_Icc)
     have heq : (⋃ p ∈ P, Set.Icc (max p.1 0) (min p.2 1))
-        = ⋃ p : {p : ℝ × ℝ // p ∈ P}, Set.Icc (max (p.1).1 0) (min (p.1).2 1) := by
+        = ⋃ p : {p : ℝ × ℝ // p ∈ P}, Set.Icc (max (p.val).1 0) (min (p.val).2 1) := by
       ext x
       simp only [Set.mem_iUnion, Subtype.exists, exists_prop]
     rw [heq]

@@ -35,7 +35,7 @@ variable {D : Set ℝ}
 def restrictTo (G : SplitI D → SplitI D)
     (hG : Set.MapsTo G (SplitI.rightPart D) (SplitI.rightPart D)) :
     ↥(SplitI.rightPart D) → ↥(SplitI.rightPart D) :=
-  fun w => ⟨G w.1, hG w.2⟩
+  fun w => ⟨G w.val, hG w.property⟩
 
 /-- **The iterates of the restricted map are the iterates of the map**, read in the ambient
 space.  Stated through the coercion so that the proof component of the subtype never has to be
@@ -56,7 +56,7 @@ theorem birkhoffAverage_restrictTo (G : SplitI D → SplitI D)
     (hG : Set.MapsTo G (SplitI.rightPart D) (SplitI.rightPart D)) (ψ : SplitI D → ℝ) (n : ℕ)
     (z : SplitI D) (hz : z ∈ SplitI.rightPart D) :
     birkhoffAverage ℝ G ψ n z
-      = birkhoffAverage ℝ (restrictTo G hG) (fun w => ψ w.1) n ⟨z, hz⟩ := by
+      = birkhoffAverage ℝ (restrictTo G hG) (fun w => ψ w.val) n ⟨z, hz⟩ := by
   simp only [birkhoffAverage, birkhoffSum, smul_eq_mul]
   congr 1
   exact Finset.sum_congr rfl fun i _ => by rw [coe_iterate_restrictTo G hG i z hz]
@@ -66,7 +66,7 @@ the form in which Tool 1's conclusion is consumed by `uniformBirkhoff_of_proj`. 
 theorem forall_mem_rightPart_of_subtype (G : SplitI D → SplitI D)
     (hG : Set.MapsTo G (SplitI.rightPart D) (SplitI.rightPart D)) (ψ : SplitI D → ℝ) {c : ℝ}
     (h : ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 0 < N ∧ ∀ n ≥ N, ∀ w : ↥(SplitI.rightPart D),
-      |birkhoffAverage ℝ (restrictTo G hG) (fun w => ψ w.1) n w - c| ≤ ε)
+      |birkhoffAverage ℝ (restrictTo G hG) (fun w => ψ w.val) n w - c| ≤ ε)
     (ε : ℝ) (hε : 0 < ε) : ∃ N : ℕ, 0 < N ∧ ∀ n ≥ N, ∀ z ∈ SplitI.rightPart D,
       |birkhoffAverage ℝ G ψ n z - c| ≤ ε := by
   obtain ⟨N, hN, hN'⟩ := h ε hε

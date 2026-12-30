@@ -98,8 +98,8 @@ theorem exists_word_ae {d e : ℕ} [NeZero d] [NeZero e] (π : Equiv.Perm (Fin d
 exchanges satisfy a nontrivial relation in the group of permutations of `ℝ`.  This is
 `Challenge.main`, in its words, with nothing left as a hypothesis: Masur–Veech's theorem and
 Veech's rigidity are applied inside the proof.  The a.e. statement is not vacuous: the measure it is
-taken with, `simplexVolume d × simplexVolume e`, is nonzero (`simplexVolume_ne_zero`), so "almost
-every pair" is a set of positive measure. -/
+taken with, `simplexVolume d × simplexVolume e`, is nonzero, so "almost every pair" is a set of
+positive measure. -/
 theorem main {d e : ℕ} [NeZero d] [NeZero e] (π : Equiv.Perm (Fin d))
     (σ : Equiv.Perm (Fin e)) :
     ∀ᵐ p ∂((simplexVolume d).prod (simplexVolume e)),

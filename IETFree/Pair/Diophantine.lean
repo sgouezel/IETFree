@@ -62,12 +62,6 @@ lemma volume_ubox (n : ℕ) : volume (ubox n) = 1 := by
   rw [ubox, Real.volume_pi_Ioo]
   simp
 
-lemma insertNthEquiv_apply_pair {n : ℕ} {α : Fin (n + 1) → Type*} (i : Fin (n + 1))
-    (x : α i) (s : (j : Fin n) → α (i.succAbove j)) :
-    (Fin.insertNthEquiv α i) (x, s) = Fin.insertNth i x s := by
-  funext j
-  exact Fin.insertNthEquiv_apply _ i (x, s) j
-
 lemma Finset.sum_insertNth {n : ℕ} (f : Fin (n + 1) → ℤ) (i : Fin (n + 1)) (t : ℝ) (s : Fin n → ℝ) :
     (∑ j, (f j : ℝ) * (Fin.insertNth i t s : Fin (n + 1) → ℝ) j)
       = (f i : ℝ) * t + ∑ j : Fin n, (f (i.succAbove j) : ℝ) * s j := by
@@ -140,7 +134,7 @@ lemma volume_ubox_affine {n : ℕ} (f : Fin (n + 1) → ℤ) (k : ℝ) (i : Fin 
       rw [Set.eq_empty_iff_forall_notMem]
       intro t ht
       simp only [Set.mem_ofPred_eq] at ht
-      rw [key t s, MeasurableEquiv.piFinSuccAbove_symm_apply, insertNthEquiv_apply_pair] at ht
+      rw [key t s, MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv_apply] at ht
       rw [hS] at ht
       obtain ⟨hubox, -⟩ := ht
       simp only [ubox, Set.mem_pi, Set.mem_univ, true_implies] at hubox hs
@@ -153,7 +147,7 @@ lemma volume_ubox_affine {n : ℕ} (f : Fin (n + 1) → ℤ) (k : ℝ) (i : Fin 
         {t : ℝ | |(f i : ℝ) * t + ((∑ j : Fin n, (f (i.succAbove j) : ℝ) * s j) + k)| < ε} := by
       intro t ht
       simp only [Set.mem_ofPred_eq] at ht
-      rw [key t s, MeasurableEquiv.piFinSuccAbove_symm_apply, insertNthEquiv_apply_pair] at ht
+      rw [key t s, MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv_apply] at ht
       rw [hS] at ht
       obtain ⟨-, hlt⟩ := ht
       simp only [Set.mem_ofPred_eq] at hlt
@@ -310,7 +304,7 @@ def toInt (N : ℕ) (z : Fin (2 * N + 1)) : ℤ := (z : ℤ) - N
 lemma abs_toInt_le (N : ℕ) (z : Fin (2 * N + 1)) : |toInt N z| ≤ (N : ℤ) := by
   rw [toInt, abs_le]
   constructor <;> simp
-  all_goals omega
+  omega
 
 lemma exists_toInt_eq (N : ℕ) {k : ℤ} (hk : |k| ≤ (N : ℤ)) : ∃ z : Fin (2 * N + 1), toInt N z = k :=
   by
@@ -456,7 +450,7 @@ lemma ae_eventually_notMem_badSet {p q : ℕ} (R : Set (Fin p → ℝ)) (R' : Se
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun N => badBound_nonneg p q N) (summable_badBound p q)]
     exact ENNReal.ofReal_ne_top
   intro htop
-  exact hsum (top_unique (htop ▸ ENNReal.tsum_le_tsum hle))
+  exact hsum (top_unique (htop ▸ tsum_le_tsum hle))
 
 /-! ### Measurability and algebra of the simplex parametrisation -/
 
@@ -815,9 +809,9 @@ lemma continuous_form (d e : ℕ) (a : Fin d → ℤ) (b : Fin e → ℤ) :
       (∑ i, (a i : ℝ) * ((x.1 i : ℝ≥0) : ℝ) + ∑ j, (b j : ℝ) * ((x.2 j : ℝ≥0) : ℝ)) := by
   apply Continuous.add
   · exact continuous_finsetSum _ fun i _ => continuous_const.mul
-      (continuous_subtype_val.comp ((continuous_apply i).comp continuous_fst))
+      (NNReal.continuous_coe.comp ((continuous_apply i).comp continuous_fst))
   · exact continuous_finsetSum _ fun j _ => continuous_const.mul
-      (continuous_subtype_val.comp ((continuous_apply j).comp continuous_snd))
+      (NNReal.continuous_coe.comp ((continuous_apply j).comp continuous_snd))
 
 lemma measurableSet_not_isDiophC (d e : ℕ) (E : ℕ) :
     MeasurableSet {x : (Fin d → ℝ≥0) × (Fin e → ℝ≥0) | ¬ IsDiophC x.1 x.2 E} := by
@@ -1030,9 +1024,7 @@ theorem IsDiophantine.of_int_combination (hdio : IsDiophantine lam mu) {K : ℕ}
     have h3 := Int.natAbs_add_le (∑ i, a i * A i k) (∑ j, b j * A' j k)
     simp only [Fintype.card_fin] at h1 h2
     have he : r * (N * K) + n * (N * K) = Ktot * N := by rw [hKtotdef]; ring
-    rw [hAcombdef]
-    simp only
-    omega
+    rw [hAcombdef]; simp only; omega
   have hBbound (a : Fin r → ℤ) (b : Fin n → ℤ) (l : Fin e) :
       (Bcomb a b l).natAbs ≤ Ktot * max (coeffMax a) (coeffMax b) := by
     set N : ℕ := max (coeffMax a) (coeffMax b) with hNdef
@@ -1047,9 +1039,7 @@ theorem IsDiophantine.of_int_combination (hdio : IsDiophantine lam mu) {K : ℕ}
     have h3 := Int.natAbs_add_le (∑ i, a i * B i l) (∑ j, b j * B' j l)
     simp only [Fintype.card_fin] at h1 h2
     have he : r * (N * K) + n * (N * K) = Ktot * N := by rw [hKtotdef]; ring
-    rw [hBcombdef]
-    simp only
-    omega
+    rw [hBcombdef]; simp only; omega
   refine ⟨C / (Ktot : ℝ) ^ c, ?_, c, hcpos, ?_⟩
   · exact div_pos hCpos (Real.rpow_pos_of_pos hKtotR c)
   · intro a b hne

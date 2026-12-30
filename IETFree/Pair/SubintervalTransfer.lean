@@ -336,7 +336,7 @@ noncomputable def lastAffine {n : ℕ} : (Fin (n - 1) → ℝ) →ᵃ[ℝ] ℝ :
     - ∑ j : Fin (n - 1), (LinearMap.proj (R := ℝ) j).toAffineMap
 
 theorem lastAffine_apply {n : ℕ} (x : Fin (n - 1) → ℝ) : lastAffine x = 1 - ∑ j, x j := by
-  rw [lastAffine, AffineMap.coe_sub, Pi.sub_apply, AffineMap.const_apply, AffineMap.sum_apply]
+  rw [lastAffine, FunLike.coe_sub, Pi.sub_apply, AffineMap.const_apply, AffineMap.sum_apply]
   simp
 
 /-- The matching-dimension split in the case where the block `k, …, k + r - 1` contains the last

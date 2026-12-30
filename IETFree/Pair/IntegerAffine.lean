@@ -86,7 +86,7 @@ theorem IsIntAffine.add {f g : ParamAffine d e} (hf : IsIntAffine f) (hg : IsInt
   obtain ⟨c1, A1, B1, h1⟩ := hf
   obtain ⟨c2, A2, B2, h2⟩ := hg
   refine ⟨c1 + c2, A1 + A2, B1 + B2, fun q => ?_⟩
-  have hfg : (f + g) q = f q + g q := by simp only [AffineMap.coe_add, Pi.add_apply]
+  have hfg : (f + g) q = f q + g q := by simp only [FunLike.coe_add, Pi.add_apply]
   rw [hfg, h1 q, h2 q]
   have e1 : (∑ i, ((A1 + A2) i : ℝ) * q.1 i)
       = (∑ i, (A1 i : ℝ) * q.1 i) + ∑ i, (A2 i : ℝ) * q.1 i := by
@@ -109,7 +109,7 @@ theorem IsIntAffine.add {f g : ParamAffine d e} (hf : IsIntAffine f) (hg : IsInt
 theorem IsIntAffine.neg {f : ParamAffine d e} (hf : IsIntAffine f) : IsIntAffine (-f) := by
   obtain ⟨c, A, B, h⟩ := hf
   refine ⟨-c, -A, -B, fun q => ?_⟩
-  have hneg : (-f) q = -(f q) := by simp only [AffineMap.coe_neg, Pi.neg_apply]
+  have hneg : (-f) q = -(f q) := by simp only [FunLike.coe_neg, Pi.neg_apply]
   rw [hneg, h q]
   have e1 : (∑ i, ((-A) i : ℝ) * q.1 i) = -(∑ i, (A i : ℝ) * q.1 i) := by
     rw [← Finset.sum_neg_distrib]
@@ -131,9 +131,9 @@ theorem IsIntAffine.sub {f g : ParamAffine d e} (hf : IsIntAffine f) (hg : IsInt
     IsIntAffine (f - g) := by
   have h : f - g = f + (-g) := by
     ext q
-    have h1 : (f - g) q = f q - g q := by simp only [AffineMap.coe_sub, Pi.sub_apply]
-    have h2 : (f + (-g)) q = f q + (-g) q := by simp only [AffineMap.coe_add, Pi.add_apply]
-    have h3 : (-g) q = -(g q) := by simp only [AffineMap.coe_neg, Pi.neg_apply]
+    have h1 : (f - g) q = f q - g q := by simp only [FunLike.coe_sub, Pi.sub_apply]
+    have h2 : (f + (-g)) q = f q + (-g) q := by simp only [FunLike.coe_add, Pi.add_apply]
+    have h3 : (-g) q = -(g q) := by simp only [FunLike.coe_neg, Pi.neg_apply]
     rw [h1, h2, h3]
     ring
   rw [h]

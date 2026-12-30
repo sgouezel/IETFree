@@ -405,7 +405,7 @@ theorem sum_cond_fibre_le (P : IETDatum₂ α n) (hP : P.Irreducible) (hn : 2 �
   obtain ⟨y, hy, rfl⟩ := hb
   have hxy : x <+: y := by
     rw [hgoal x hx, hgoal y hy]
-    exact List.append_prefix_append t habs
+    exact List.prefix_self_append_iff.mpr habs
   have hyx : y <+: x := hS x hx y hy hxy
   exact hab (congrArg uu (List.eq_of_prefix_of_prefix hxy hyx))
 

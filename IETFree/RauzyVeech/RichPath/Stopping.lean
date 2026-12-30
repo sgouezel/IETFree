@@ -26,8 +26,8 @@ colSum` is
 * §3 the sum of the `A'`-heights along a continuation: `sum_colSum_append_singleton` (one step),
   `sum_colSum_ge` (growth) and `sum_colSum_le` (boundedness by `Mx`), hence `length_le_of_not_huge`;
 * §4 exit arrows `ExitArrow`, stop events `StopEv`, the cleanness predicate `Clean`, the good/bad
-  predicates `GoodFirst`, `Good`, `Bad` with their `Decidable` instances, and the minimal stopping
-  family `StopW`, `StopFam` (`prefixFree_stopFam`, `colSum_eq_of_exitArrow`).
+  predicates `GoodFirst`, `Good`, `Bad`, and the minimal stopping family `StopW`, `StopFam`
+  (`prefixFree_stopFam`, `colSum_eq_of_exitArrow`).
 
 -/
 
@@ -267,19 +267,6 @@ family whose mass the race estimate bounds. -/
 noncomputable def Bad (P : IETDatum₂ α n) (A' : Finset α) (w δ : List Bool) : Prop :=
   ¬ Good P A' w δ
 
-/-- Decidability of `StopEv`, classically: the file filters words by it.  `local`, so that
-nothing outside it inherits a classical instance that a computable one would have to shadow. -/
-noncomputable local instance stopEvDecidable (P : IETDatum₂ α n) (A' : Finset α) (w δ : List Bool) :
-    DecidablePred (StopEv P A' w δ) := fun _ => Classical.propDecidable _
-
-/-- Decidability of `Good`, classically (`local`, as for `stopEvDecidable`). -/
-noncomputable local instance goodDecidable (P : IETDatum₂ α n) (A' : Finset α) (w : List Bool) :
-    DecidablePred (Good P A' w) := fun _ => Classical.propDecidable _
-
-/-- Decidability of `Bad`, classically (`local`, as for `stopEvDecidable`). -/
-noncomputable local instance badDecidable (P : IETDatum₂ α n) (A' : Finset α) (w : List Bool) :
-    DecidablePred (Bad P A' w) := fun _ => Classical.propDecidable _
-
 /-- The stop *words*: `η` ends with an exit arrow at its parent node, or the maximum has already
 crossed the threshold at `η`. -/
 noncomputable def StopW (P : IETDatum₂ α n) (A' : Finset α) (w : List Bool)
@@ -292,7 +279,8 @@ noncomputable def StopPred (P : IETDatum₂ α n) (A' : Finset α) (w : List Boo
   StopW P A' w η ∧ ABound P A' w η ∧
     ∀ j ∈ Finset.range η.length, ¬ StopW P A' w (η.take j)
 
-/-- Decidability of `StopPred`, classically (`local`, as for `stopEvDecidable`). -/
+/-- Decidability of `StopPred`, classically: the file filters words by it.  `local`, so that
+nothing outside it inherits a classical instance that a computable one would have to shadow. -/
 noncomputable local instance stopPredDecidable (P : IETDatum₂ α n) (A' : Finset α) (w : List Bool) :
     DecidablePred (StopPred P A' w) := fun _ => Classical.propDecidable _
 

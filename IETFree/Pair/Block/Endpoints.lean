@@ -333,7 +333,7 @@ theorem exists_countable_goodRegion_cover {d e : ℕ} [NeZero d] [NeZero e]
     exact Set.mem_iUnion.mpr ⟨⟨z, G⟩, G.mem_O⟩
   obtain ⟨r, hrcount, hrcov⟩ := (HereditarilyLindelofSpace.isLindelof s).elim_countable_subcover
     (fun i : (Σ q : PReal d e, GoodRegion d e π σ q) => (i.2).O) (fun i => i.2.isOpen_O) hcover
-  refine ⟨r, hrcount, (fun i => i.1), ?_⟩
+  refine ⟨r, hrcount, (fun i => i.val), ?_⟩
   intro z hz h1 h2
   obtain ⟨i, hir, hzi⟩ := Set.mem_iUnion₂.mp (hrcov ⟨hz, h1, h2⟩)
   exact ⟨⟨i, hir⟩, hzi⟩

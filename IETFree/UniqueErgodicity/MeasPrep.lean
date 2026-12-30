@@ -7,7 +7,6 @@ module
 
 public import IETFree.UniqueErgodicity.Split
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
-public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 /-!
 # Measurability preparation for the split interval
@@ -77,7 +76,7 @@ end SplitI
 
 /-- **The projection of the split interval is measurable** (it is even continuous). -/
 theorem measurable_proj {D : Set ℝ} : Measurable (SplitI.proj (D := D)) :=
-  measurable_fst.comp measurable_subtype_coe
+  measurable_fst.comp measurable_subtypeVal
 
 end MeasurableStructure
 

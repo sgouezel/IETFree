@@ -73,16 +73,9 @@ noncomputable def total (w : ℕ → α → ℝ) (k : ℕ) : ℝ :=
 
 /-- The column sum `colSumInt k b = ∑_a (Q_k)_{ab}` of the path matrix, as an integer: the number
 of level-`k` floors of the tower over `b`.  Its real-valued form, at the word `pfx p k`, is
-`colSum`; the two agree by `colSumInt_cast`. -/
+`colSum` — the same sum, cast. -/
 noncomputable def colSumInt (P : IETDatum₂ α n) (p : ℕ → Bool) (k : ℕ) (b : α) : ℤ :=
   ∑ a, Qm P p k a b
-
-/-- **The two column sums are one number**: the integer-valued `colSumInt` at the path `p` and the
-real-valued `colSum` at the word `pfx p k` are the same sum. -/
-theorem colSumInt_cast (P : IETDatum₂ α n) (p : ℕ → Bool) (k : ℕ) (b : α) :
-    (colSumInt P p k b : ℝ) = colSum P (pfx p k) b := by
-  rw [colSumInt, colSum, Int.cast_sum]
-  rfl
 
 theorem Qm_succ (P : IETDatum₂ α n) (p : ℕ → Bool) (k : ℕ) :
     Qm P p (k + 1) = Qm P p k * (pathVertex P p k).rvMat (p k) := by
