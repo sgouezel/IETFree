@@ -144,7 +144,7 @@ private theorem rigid_set_abstract (T : ℝ → ℝ) {u v Le τ δ : ℝ} {h : �
     simp only [Set.mem_iUnion, Finset.mem_range, exists_prop] at hx
     obtain ⟨j, hj, y, hy, rfl⟩ := hx
     exact hmaps j (hEin y hy)
-  · exact MeasurableSet.biUnion (Finset.countable_toSet _)
+  · exact MeasurableSet.biUnion (Finset.countable_toSet (Finset.range h))
       (fun j hj => hmeas j (Finset.mem_range.mp hj))
   · have hsum : volume (⋃ j ∈ Finset.range h, T^[j] '' E)
         = ∑ j ∈ Finset.range h, volume (T^[j] '' E) :=

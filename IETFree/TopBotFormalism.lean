@@ -206,8 +206,6 @@ irreducible permutation; the converse translation is `toIET_eq_mkIET1`. -/
 /-- The two-bijection datum of a single permutation, with `piBottom = id`. -/
 def ofPerm {n : ℕ} (π : Equiv.Perm (Fin n)) : IETDatum₂ (Fin n) n := ⟨π, Equiv.refl (Fin n)⟩
 
-@[simp] theorem ofPerm_piTop {n : ℕ} (π : Equiv.Perm (Fin n)) : (ofPerm π).piTop = π := (rfl)
-
 @[simp] theorem ofPerm_piBottom {n : ℕ} (π : Equiv.Perm (Fin n)) :
     (ofPerm π).piBottom = Equiv.refl (Fin n) := (rfl)
 

@@ -305,7 +305,7 @@ theorem ae_BlockGoodPt (G : GoodRegion d e π σ q₀) :
   filter_upwards [ae_blockGood G, ae_restrict_mem G.isOpen_O.measurableSet] with q hq1 hq2
   refine ⟨hq2, ?_⟩
   intro B hirr h2
-  -- `blockLamAt` unfolded: the form `blockLamAt_eq` rewrites
+  -- `G.blockLam` unfolded: the form `blockLamAt_eq` rewrites
   change BlockGood (G.blockLam hq2 B.k B.hkl B.hln) B.perm
   rw [blockLamAt_eq G hq2 B.hkl B.hln]
   exact hq1 B hirr h2

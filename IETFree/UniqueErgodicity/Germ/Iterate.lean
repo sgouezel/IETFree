@@ -79,7 +79,7 @@ theorem germMapOf_leftGerm (hT : IsCutSet (⇑T) 0 1 s) {x : ℝ} (hx : x ∈ Se
   refine SplitI.ext ?_ ?_
   · rw [proj_germMapOf, germProjOf_of_side_false hT hzside, hzproj, SplitI.proj_leftGerm]
   · funext d
-    have hcoord : (germMapOf hT z).1.2 d = decide ((d : ℝ) < leftLimit hT x) := by
+    have hcoord : (germMapOf hT z).val.2 d = decide ((d : ℝ) < leftLimit hT x) := by
       rw [coord_germMapOf]
       rw [germCoordOf_def]
       rw [germProjOf_of_side_false hT hzside, hzproj, hzside]

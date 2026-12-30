@@ -96,26 +96,26 @@ instance instCompactSpace : CompactSpace (SplitI D) :=
 
 /-- **The projection** of the split interval onto `[0,1]`: it collapses the two germs of a split
 point. -/
-def proj (z : SplitI D) : ℝ := z.1.1
+def proj (z : SplitI D) : ℝ := z.val.1
 
 theorem continuous_proj : Continuous (proj (D := D)) :=
-  continuous_fst.comp continuous_subtype_val
+  continuous_fst.comp continuous_subtypeVal
 
-theorem proj_mem_Icc (z : SplitI D) : proj z ∈ Set.Icc (0 : ℝ) 1 := z.2.1
+theorem proj_mem_Icc (z : SplitI D) : proj z ∈ Set.Icc (0 : ℝ) 1 := z.property.1
 
 /-- The `d`-th coordinate of a point of the split interval, as a continuous function. -/
-theorem continuous_coord (d : D) : Continuous (fun z : SplitI D => z.1.2 d) :=
-  (continuous_apply d).comp (continuous_snd.comp continuous_subtype_val)
+theorem continuous_coord (d : D) : Continuous (fun z : SplitI D => z.val.2 d) :=
+  (continuous_apply d).comp (continuous_snd.comp continuous_subtypeVal)
 
 /-- The side constraint at a split point lying to the left of the projection. -/
-theorem coord_of_lt {z : SplitI D} {d : D} (h : (d : ℝ) < proj z) : z.1.2 d = true :=
-  (z.2.2 d).2 h
+theorem coord_of_lt {z : SplitI D} {d : D} (h : (d : ℝ) < proj z) : z.val.2 d = true :=
+  (z.property.2 d).2 h
 
 /-- The side constraint at a split point lying to the right of the projection. -/
-theorem coord_of_lt' {z : SplitI D} {d : D} (h : proj z < (d : ℝ)) : z.1.2 d = false :=
-  (z.2.2 d).1 h
+theorem coord_of_lt' {z : SplitI D} {d : D} (h : proj z < (d : ℝ)) : z.val.2 d = false :=
+  (z.property.2 d).1 h
 
-@[ext] theorem ext {z z' : SplitI D} (h1 : proj z = proj z') (h2 : z.1.2 = z'.1.2) : z = z' :=
+@[ext] theorem ext {z z' : SplitI D} (h1 : proj z = proj z') (h2 : z.val.2 = z'.val.2) : z = z' :=
   Subtype.ext (Prod.ext h1 h2)
 
 /-- **The fibre of the projection over a point outside the split set is a single point.**  Two
@@ -126,7 +126,7 @@ theorem eq_of_proj_eq_of_notMem {z z' : SplitI D} (h : proj z = proj z')
   refine ext h (funext fun d => ?_)
   rcases lt_trichotomy (d : ℝ) (proj z) with hlt | heq | hgt
   · rw [coord_of_lt hlt, coord_of_lt (h ▸ hlt)]
-  · exact absurd (heq ▸ d.2) hz
+  · exact absurd (heq ▸ d.property) hz
   · rw [coord_of_lt' hgt, coord_of_lt' (h ▸ hgt)]
 
 /-- **The right germ** of a point `x ∈ [0,1]`: the point of the split interval sitting at `x` and
@@ -146,11 +146,11 @@ noncomputable def leftGerm (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) : SplitI D
 
 @[simp]
 theorem coord_leftGerm (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) (d : D) :
-    (leftGerm (D := D) x hx).1.2 d = decide ((d : ℝ) < x) := (rfl)
+    (leftGerm (D := D) x hx).val.2 d = decide ((d : ℝ) < x) := (rfl)
 
 /-- The coordinate of the **right** germ: `decide (d ≤ x)`. -/
 theorem coord_rightGerm (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) (d : D) :
-    (rightGerm (D := D) x hx).1.2 d = decide ((d : ℝ) ≤ x) := (rfl)
+    (rightGerm (D := D) x hx).val.2 d = decide ((d : ℝ) ≤ x) := (rfl)
 
 @[simp, simp]
 theorem proj_rightGerm (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
@@ -166,7 +166,7 @@ theorem rightGerm_eq_leftGerm {x : ℝ} (hx : x ∉ D) (hx1 : x ∈ Set.Icc (0 :
   rw [coord_rightGerm, coord_leftGerm]
   rcases lt_trichotomy (d : ℝ) x with h | h | h
   · rw [decide_eq_true_iff.mpr (le_of_lt h), decide_eq_true_iff.mpr h]
-  · exact absurd (by rw [← h]; exact d.2) hx
+  · exact absurd (by rw [← h]; exact d.property) hx
   · rw [decide_eq_false_iff_not.mpr (not_le.mpr h),
       decide_eq_false_iff_not.mpr (not_lt.mpr (le_of_lt h))]
 
@@ -177,7 +177,7 @@ theorem eq_rightGerm_or_leftGerm (z : SplitI D) :
     z = rightGerm (D := D) (proj z) (proj_mem_Icc z) ∨
       z = leftGerm (D := D) (proj z) (proj_mem_Icc z) := by
   by_cases hxD : proj z ∈ D
-  · by_cases hb : z.1.2 ⟨proj z, hxD⟩ = true
+  · by_cases hb : z.val.2 ⟨proj z, hxD⟩ = true
     · left
       refine ext rfl (funext fun d => ?_)
       rw [coord_rightGerm]
@@ -187,8 +187,8 @@ theorem eq_rightGerm_or_leftGerm (z : SplitI D) :
         rw [hd, hb, decide_eq_true_iff.mpr le_rfl]
       · rw [coord_of_lt' h, decide_eq_false_iff_not.mpr (not_le.mpr h)]
     · right
-      have hf : z.1.2 ⟨proj z, hxD⟩ = false := by
-        cases hv : z.1.2 ⟨proj z, hxD⟩
+      have hf : z.val.2 ⟨proj z, hxD⟩ = false := by
+        cases hv : z.val.2 ⟨proj z, hxD⟩
         · rfl
         · exact absurd hv hb
       refine ext rfl (funext fun d => ?_)
@@ -203,12 +203,12 @@ theorem eq_rightGerm_or_leftGerm (z : SplitI D) :
     rw [coord_leftGerm]
     rcases lt_trichotomy (d : ℝ) (proj z) with h | h | h
     · rw [coord_of_lt h, decide_eq_true_iff.mpr h]
-    · exact absurd (by rw [← h]; exact d.2) hxD
+    · exact absurd (by rw [← h]; exact d.property) hxD
     · rw [coord_of_lt' h, decide_eq_false_iff_not.mpr (not_lt.mpr (le_of_lt h))]
 
 /-- A point whose side choice at its projection is `true` is the right germ of its projection. -/
 theorem eq_rightGerm_of_coord_true {z : SplitI D} {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
-    (hxD : x ∈ D) (hp : proj z = x) (h : z.1.2 ⟨x, hxD⟩ = true) :
+    (hxD : x ∈ D) (hp : proj z = x) (h : z.val.2 ⟨x, hxD⟩ = true) :
     z = rightGerm (D := D) x hx := by
   subst hp
   refine ext rfl (funext fun d => ?_)
@@ -221,7 +221,7 @@ theorem eq_rightGerm_of_coord_true {z : SplitI D} {x : ℝ} (hx : x ∈ Set.Icc 
 
 /-- A point whose side choice at its projection is `false` is the left germ of its projection. -/
 theorem eq_leftGerm_of_coord_false {z : SplitI D} {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
-    (hxD : x ∈ D) (hp : proj z = x) (h : z.1.2 ⟨x, hxD⟩ = false) :
+    (hxD : x ∈ D) (hp : proj z = x) (h : z.val.2 ⟨x, hxD⟩ = false) :
     z = leftGerm (D := D) x hx := by
   subst hp
   refine ext rfl (funext fun d => ?_)
@@ -236,7 +236,7 @@ theorem eq_leftGerm_of_coord_false {z : SplitI D} {x : ℝ} (hx : x ∈ Set.Icc 
 point. -/
 noncomputable def side (z : SplitI D) : Bool := by
   classical
-  exact if h : proj z ∈ D then z.1.2 ⟨proj z, h⟩ else true
+  exact if h : proj z ∈ D then z.val.2 ⟨proj z, h⟩ else true
 
 theorem side_rightGerm (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
     side (rightGerm (D := D) x hx) = true := by
@@ -256,12 +256,12 @@ theorem side_leftGerm {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hxD : x ∈ D)
 
 /-- The set of points of the split interval lying strictly to the right of `x`, together with the
 right germ of `x`.  For `x ∈ D` this is the clopen set `{z : χ z x = true}`. -/
-def upSet (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) : Set (SplitI D) :=
+noncomputable def upSet (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) : Set (SplitI D) :=
   {z | x < proj z} ∪ {rightGerm x hx}
 
 /-- The set of points of the split interval lying strictly to the left of `x`, together with the
 left germ of `x`.  For `x ∈ D` this is the clopen set `{z : χ z x = false}`. -/
-def downSet (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) : Set (SplitI D) :=
+noncomputable def downSet (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) : Set (SplitI D) :=
   {z | proj z < x} ∪ {leftGerm x hx}
 
 theorem le_proj_of_mem_upSet {x : ℝ} {hx : x ∈ Set.Icc (0 : ℝ) 1} {z : SplitI D}
@@ -281,7 +281,7 @@ theorem proj_le_of_mem_downSet {x : ℝ} {hx : x ∈ Set.Icc (0 : ℝ) 1} {z : S
 theorem isClosed_compl_upSet {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hxD : x ∈ D) :
     IsClosed (upSet (D := D) x hx)ᶜ := by
   have hset : (upSet (D := D) x hx)ᶜ
-      = {z : SplitI D | proj z ≤ x} ∩ {z : SplitI D | z.1.2 ⟨x, hxD⟩ = false} := by
+      = {z : SplitI D | proj z ≤ x} ∩ {z : SplitI D | z.val.2 ⟨x, hxD⟩ = false} := by
     ext z
     simp only [upSet, Set.mem_compl_iff, Set.mem_union, Set.mem_ofPred_eq, Set.mem_inter_iff,
       Set.mem_singleton_iff]
@@ -293,7 +293,7 @@ theorem isClosed_compl_upSet {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hxD : x
       refine ⟨hle, ?_⟩
       rcases lt_or_eq_of_le hle with hlt | heq
       · exact coord_of_lt' hlt
-      · cases hv : z.1.2 ⟨x, hxD⟩
+      · cases hv : z.val.2 ⟨x, hxD⟩
         · rfl
         · exact absurd (eq_rightGerm_of_coord_true hx hxD heq hv) h2
     · rintro ⟨h1, h2⟩ (hz | hz)
@@ -312,7 +312,7 @@ theorem isOpen_upSet {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hxD : x ∈ D) 
 theorem isClosed_compl_downSet {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hxD : x ∈ D) :
     IsClosed (downSet (D := D) x hx)ᶜ := by
   have hset : (downSet (D := D) x hx)ᶜ
-      = {z : SplitI D | x ≤ proj z} ∩ {z : SplitI D | z.1.2 ⟨x, hxD⟩ = true} := by
+      = {z : SplitI D | x ≤ proj z} ∩ {z : SplitI D | z.val.2 ⟨x, hxD⟩ = true} := by
     ext z
     simp only [downSet, Set.mem_compl_iff, Set.mem_union, Set.mem_ofPred_eq, Set.mem_inter_iff,
       Set.mem_singleton_iff]
@@ -324,7 +324,7 @@ theorem isClosed_compl_downSet {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hxD :
       refine ⟨hle, ?_⟩
       rcases lt_or_eq_of_le hle with hlt | heq
       · exact coord_of_lt hlt
-      · cases hv : z.1.2 ⟨x, hxD⟩
+      · cases hv : z.val.2 ⟨x, hxD⟩
         · exact absurd (eq_leftGerm_of_coord_false hx hxD heq.symm hv) h2
         · rfl
     · rintro ⟨h1, h2⟩ (hz | hz)
@@ -342,8 +342,9 @@ theorem isOpen_downSet {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hxD : x ∈ D
 
 /-- The closed subspace of points that are limits of right germs of points of `[0,1)`: the split
 interval with the two endpoint germs `leftGerm 0` and `rightGerm 1` removed. -/
-def rightPart (D : Set ℝ) : Set (SplitI D) :=
-  closure (range (fun x : Set.Ico (0 : ℝ) 1 => rightGerm x.1 ⟨x.2.1, le_of_lt x.2.2⟩))
+noncomputable def rightPart (D : Set ℝ) : Set (SplitI D) :=
+  closure (range (fun x : Set.Ico (0 : ℝ) 1 =>
+    rightGerm x.val ⟨x.property.1, le_of_lt x.property.2⟩))
 
 theorem isCompact_rightPart (D : Set ℝ) : IsCompact (rightPart D) :=
   isClosed_closure.isCompact

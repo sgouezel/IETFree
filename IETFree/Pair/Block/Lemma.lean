@@ -161,7 +161,7 @@ theorem isDiophantine_blockPair (G : GoodRegion d e π σ q₀)
     have hcast : ((⟨i₀.val + j.val, by omega⟩ : Fin G.n).castSucc)
         = ⟨i₀.val + j.val, by omega⟩ := Fin.ext rfl
     rw [hFsdef]
-    simp only [AffineMap.coe_sub, Pi.sub_apply]
+    simp only [FunLike.coe_sub, Pi.sub_apply]
     rw [← hsucc, ← hcast, ← hcoe]
   have hFnn (j) : 0 ≤ (Fs j) q := by rw [hFval j]; exact NNReal.coe_nonneg _
   -- the block mass in terms of `L`
@@ -179,14 +179,14 @@ theorem isDiophantine_blockPair (G : GoodRegion d e π σ q₀)
   have hFeq : (fun i => (⟨(Fs i) q / L, div_nonneg (hFnn i) hL0.le⟩ : ℝ≥0))
       = G.blockLam hq i₀.val (l := i₁.val) hi (by omega) := by
     funext i
-    apply Subtype.ext
+    apply Nonneg.ext
     -- the coercion of the subtype term is this equality definitionally
     change (Fs i) q / L = ((G.blockLam hq i₀.val (l := i₁.val) hi (by omega) i : ℝ≥0) : ℝ)
     rw [blockLam_coe, hmass, hFval i]
   have hHeq : (fun j => (⟨(Hs j) q / L, div_nonneg (hHnn j) hL0.le⟩ : ℝ≥0))
       = truncatedLengths (simplexMap e q.2) (G.s i₀ q) (G.s i₁ q) (monoAt G hq hi) := by
     funext j
-    apply Subtype.ext
+    apply Nonneg.ext
     simp only []
     rw [hHsval j]
     simp only [truncatedLengths, hLdef]
@@ -309,18 +309,18 @@ theorem main_theorem_of_blocks {d e : ℕ} [NeZero d] [NeZero e]
     exact exists_cell_of_strictMono hmono hz0 hzl hx
   · -- invariance of each block under `D`
     intro i x hx
-    have hu : (iso (Fin.castLE (by omega) i.castSucc) : ℝ) ∈ T := (iso _).2
-    have hv : (iso (Fin.castLE (by omega) i.succ) : ℝ) ∈ T := (iso _).2
+    have hu : (iso (Fin.castLE (by omega) i.castSucc) : ℝ) ∈ T := (iso _).property
+    have hv : (iso (Fin.castLE (by omega) i.succ) : ℝ) ∈ T := (iso _).property
     exact (IsPairSplitting.iff_mem (hTps _ hu) (hTps _ hv) hx).1
   · -- invariance under `E`
     intro i x hx
-    have hu : (iso (Fin.castLE (by omega) i.castSucc) : ℝ) ∈ T := (iso _).2
-    have hv : (iso (Fin.castLE (by omega) i.succ) : ℝ) ∈ T := (iso _).2
+    have hu : (iso (Fin.castLE (by omega) i.castSucc) : ℝ) ∈ T := (iso _).property
+    have hv : (iso (Fin.castLE (by omega) i.succ) : ℝ) ∈ T := (iso _).property
     exact (IsPairSplitting.iff_mem (hTps _ hu) (hTps _ hv) hx).2
   · -- the word on each block, from Lemma 3.4
     intro i
-    have hu : (iso (Fin.castLE (by omega) i.castSucc) : ℝ) ∈ T := (iso _).2
-    have hv : (iso (Fin.castLE (by omega) i.succ) : ℝ) ∈ T := (iso _).2
+    have hu : (iso (Fin.castLE (by omega) i.castSucc) : ℝ) ∈ T := (iso _).property
+    have hv : (iso (Fin.castLE (by omega) i.succ) : ℝ) ∈ T := (iso _).property
     have hlt : (iso (Fin.castLE (by omega) i.castSucc) : ℝ)
         < (iso (Fin.castLE (by omega) i.succ) : ℝ) := by
       refine htmono (Fin.strictMono_castLE _ ?_)

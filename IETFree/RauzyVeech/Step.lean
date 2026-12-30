@@ -53,7 +53,8 @@ theorem IsIrreduciblePerm.symm {n : ℕ} {π : Equiv.Perm (Fin n)} (h : IsIrredu
   intro k hk i
   have key (j : Fin n) (hj : j ≤ k) : π j ≤ k := by
     have hsurj : Function.Surjective
-        (fun a : {a : Fin n // a ≤ k} => (⟨π.symm a.1, hk a.1 a.2⟩ : {a : Fin n // a ≤ k})) := by
+        (fun a : {a : Fin n // a ≤ k} =>
+          (⟨π.symm a.val, hk a.val a.property⟩ : {a : Fin n // a ≤ k})) := by
       apply Finite.surjective_of_injective
       intro a b hab
       simp only [Subtype.mk.injEq] at hab
@@ -61,7 +62,7 @@ theorem IsIrreduciblePerm.symm {n : ℕ} {π : Equiv.Perm (Fin n)} (h : IsIrredu
     obtain ⟨a, ha⟩ := hsurj ⟨j, hj⟩
     simp only [Subtype.mk.injEq] at ha
     rw [← ha, Equiv.apply_symm_apply]
-    exact a.2
+    exact a.property
   exact h k key i
 
 /-! ## 2. Inserting the last position just after `p` -/

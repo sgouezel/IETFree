@@ -372,7 +372,7 @@ theorem exists_invariant_ne_of_periodic_leftLimit (h : IsCutSet f a b s)
   set ν₀ : Measure ℝ := ∑ i ∈ Finset.range k, Measure.dirac ((f^[i]) y) with hν₀
   have hν₀_apply (A : Set ℝ) :
       ν₀ A = ∑ i ∈ Finset.range k, Measure.dirac ((f^[i]) y) A :=
-    Measure.finsetSum_apply _ _ A
+    sum_apply _ _ A
   have hν₀_univ : ν₀ Set.univ = (k : ℝ≥0∞) := by
     rw [hν₀_apply]
     simp [Finset.card_range]
@@ -395,12 +395,12 @@ theorem exists_invariant_ne_of_periodic_leftLimit (h : IsCutSet f a b s)
   have hk0 : (k : ℝ≥0∞) ≠ 0 := by simp [hk.ne']
   have hktop : (k : ℝ≥0∞) ≠ ∞ := ENNReal.natCast_ne_top k
   refine ⟨⟨((k : ℝ≥0∞))⁻¹ • ν₀, ?_⟩, ?_, ?_, ?_⟩
-  · rw [isProbabilityMeasure_iff, Measure.smul_apply, hν₀_univ]
+  · rw [isProbabilityMeasure_iff, smul_apply, hν₀_univ]
     exact ENNReal.inv_mul_cancel hk0 hktop
   · simp only [ProbabilityMeasure.coe_mk]
     rw [Measure.map_smul _ h.measurable.aemeasurable, hmap]
   · simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.smul_apply, hν₀_apply]
+    rw [smul_apply, hν₀_apply]
     have h1 (i) (hi : i ∈ Finset.range k) : Measure.dirac ((f^[i]) y) (Set.Ico a b) = 1 := by
       rw [Measure.dirac_apply, Set.indicator_of_mem (hy_mem i (Finset.mem_range.mp hi))]
       simp
@@ -428,7 +428,7 @@ theorem exists_invariant_ne_of_periodic_leftLimit (h : IsCutSet f a b s)
     have hvol : (volume.restrict (Set.Ico a b)) {y} = 0 := by
       rw [Measure.restrict_apply (measurableSet_singleton y), Set.singleton_inter_of_mem hyIco,
         Real.volume_singleton]
-    rw [← hcontra', Measure.smul_apply] at hvol
+    rw [← hcontra', smul_apply] at hvol
     exact absurd hvol hpos.ne'
 
 /-! ## The jump set -/

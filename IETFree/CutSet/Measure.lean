@@ -362,7 +362,7 @@ private lemma transl_of_locally_le (hs : IsCutSet f a b s) {x y : ℝ} (hxy : x 
     (s.filter (fun c => x < c ∧ c ≤ y)).card = n → f y - y = f x - x
   have main (n) : P n := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro x y hxy hx hy h hcard
   -- if there is such a cut `c`, it has a radius `ε` on which `f` is the translation `σ`
       by_cases hne : (s.filter (fun c => x < c ∧ c ≤ y)).Nonempty

@@ -300,7 +300,7 @@ theorem levy_cylinder (P : IETDatum₂ α n) (hP : P.Irreducible) (hn : 2 ≤ n)
     rw [hc]
     simpa using hμtop
   have hscale (s : Set (α → ℝ≥0)) : (c • simplexVolumeOn α) s = c * simplexVolumeOn α
-      s := by rw [Measure.smul_apply, smul_eq_mul]
+      s := by rw [smul_apply, smul_eq_mul]
   have hprob : (c • simplexVolumeOn α) Set.univ = 1 := by
     rw [hscale, hc]
     exact ENNReal.inv_mul_cancel hμ0 hμtop
@@ -309,34 +309,34 @@ theorem levy_cylinder (P : IETDatum₂ α n) (hP : P.Irreducible) (hn : 2 ≤ n)
       Word _ _ _ (fun k => lvl P k) (fun k => measurable_lvl P hP hn k)
       (fun k x y hxy => lvl_refine P k x y hxy) Z hZ N δ hδ ?_
     intro k hk y
-    obtain ⟨Fw, hFwsub, hFwbd, hFwdisj⟩ := h k hk y.1 y.2
+    obtain ⟨Fw, hFwsub, hFwbd, hFwdisj⟩ := h k hk y.val y.property
     refine ⟨Fw \ Nbad P, ?_, ?_, ?_⟩
     · intro x hx
-      have hp : IETDatum₂.pathWord P x k = y.1 := by
-        have h := (mem_cyl_iff_pathWord P hP hn hx.2 (w := y.1)).mp (hFwsub hx.1)
-        rwa [y.2] at h
+      have hp : IETDatum₂.pathWord P x k = y.val := by
+        have h := (mem_cyl_iff_pathWord P hP hn hx.2 (w := y.val)).mp (hFwsub hx.1)
+        rwa [y.property] at h
       exact Subtype.ext hp
     · have hatom_eq : {x : α → ℝ≥0 | lvl P k x = y} \ Nbad P =
-          IETDatum₂.simplexCyl P y.1 \ Nbad P := by
+          IETDatum₂.simplexCyl P y.val \ Nbad P := by
         ext x
         rw [Set.mem_sdiff, Set.mem_sdiff, Set.mem_ofPred_eq, lvl_eq_iff]
         constructor
         · rintro ⟨hp, hxN⟩
-          exact ⟨(mem_cyl_iff_pathWord P hP hn hxN (w := y.1)).mpr (by rw [y.2]; exact hp),
+          exact ⟨(mem_cyl_iff_pathWord P hP hn hxN (w := y.val)).mpr (by rw [y.property]; exact hp),
             hxN⟩
         · rintro ⟨hmem, hxN⟩
-          have h := (mem_cyl_iff_pathWord P hP hn hxN (w := y.1)).mp hmem
-          rw [y.2] at h
+          have h := (mem_cyl_iff_pathWord P hP hn hxN (w := y.val)).mp hmem
+          rw [y.property] at h
           exact ⟨h, hxN⟩
       have hatom : simplexVolumeOn α {x : α → ℝ≥0 | lvl P k x = y} =
-          simplexVolumeOn α (IETDatum₂.simplexCyl P y.1) :=
+          simplexVolumeOn α (IETDatum₂.simplexCyl P y.val) :=
         measure_eq_of_sdiff_Nbad_eq P hP hn hatom_eq
-      have hkey : ENNReal.ofReal δ * simplexVolumeOn α (IETDatum₂.simplexCyl P y.1) ≤
+      have hkey : ENNReal.ofReal δ * simplexVolumeOn α (IETDatum₂.simplexCyl P y.val) ≤
           simplexVolumeOn α (Fw \ Nbad P) :=
         le_trans hFwbd (measure_le_measure_sdiff_Nbad P hP hn Fw)
       rw [hscale, hscale, hatom]
-      calc ENNReal.ofReal δ * (c * simplexVolumeOn α (IETDatum₂.simplexCyl P y.1))
-          = c * (ENNReal.ofReal δ * simplexVolumeOn α (IETDatum₂.simplexCyl P y.1)) := by
+      calc ENNReal.ofReal δ * (c * simplexVolumeOn α (IETDatum₂.simplexCyl P y.val))
+          = c * (ENNReal.ofReal δ * simplexVolumeOn α (IETDatum₂.simplexCyl P y.val)) := by
             rw [← mul_assoc, mul_comm (ENNReal.ofReal δ) c, mul_assoc]
         _ ≤ c * simplexVolumeOn α (Fw \ Nbad P) :=
             mul_le_mul_of_nonneg_left hkey bot_le
@@ -353,14 +353,14 @@ after a prefix of length `m` which sits at `π₀`.  Written at the level of wor
 manifestly a finite union of level-`(m + |γ₀|)` atoms. -/
 def GoodPin (P : IETDatum₂ α n) (π₀ : IETDatum₂ α n) (γ₀ : List Bool) (m : ℕ) :
     Set (α → ℝ≥0) :=
-  ⋃ u : {u : Word m // IETDatum₂.vertex P u.1 = π₀},
-    {x | lvl P (m + γ₀.length) x = push γ₀ u.1}
+  ⋃ u : {u : Word m // IETDatum₂.vertex P u.val = π₀},
+    {x | lvl P (m + γ₀.length) x = push γ₀ u.val}
 
 /-- The good event is a union of atoms, hence measurable for the σ-algebra of the levels. -/
 theorem measurableSet_GoodPin (P : IETDatum₂ α n) (π₀ : IETDatum₂ α n) (γ₀ : List Bool) (m : ℕ) :
     MeasurableSet[⨆ j, MeasurableSpace.comap (lvl P j) ⊤] (GoodPin P π₀ γ₀ m) :=
   MeasurableSet.iUnion fun u =>
-    measurableSet_lvl_atom P (m + γ₀.length) (push γ₀ u.1)
+    measurableSet_lvl_atom P (m + γ₀.length) (push γ₀ u.val)
 
 /-- The good event, off the null set `Nbad`, is the vertex-pinned cylinder condition. -/
 theorem mem_GoodPin_iff (P : IETDatum₂ α n) (hP : P.Irreducible) (hn : 2 ≤ n)
@@ -372,16 +372,16 @@ theorem mem_GoodPin_iff (P : IETDatum₂ α n) (hP : P.Irreducible) (hn : 2 ≤ 
   · intro hxG
     rw [GoodPin, Set.mem_iUnion] at hxG
     obtain ⟨u, hxu⟩ := hxG
-    have h1 : IETDatum₂.pathWord P x (m + γ₀.length) = u.1.1 ++ γ₀ := by
+    have h1 : IETDatum₂.pathWord P x (m + γ₀.length) = u.val.val ++ γ₀ := by
       have := congrArg Subtype.val hxu
       simpa only [lvl_coe, push_coe] using this
-    have h2 : IETDatum₂.pathWord P x m = u.1.1 := by
+    have h2 : IETDatum₂.pathWord P x m = u.val.val := by
       have htake := take_pathWord_le P x (m := m) (N := m + γ₀.length) (by omega)
-      rw [h1, List.take_append_of_le_length (le_of_eq u.1.2.symm),
-        List.take_of_length_le (le_of_eq u.1.2)] at htake
+      rw [h1, List.take_append_of_le_length (le_of_eq u.val.property.symm),
+        List.take_of_length_le (le_of_eq u.val.property)] at htake
       exact htake.symm
     refine ⟨?_, ?_⟩
-    · rw [h2]; exact u.2
+    · rw [h2]; exact u.property
     · exact (mem_cyl_append_iff_pathWord P hP hn hx m γ₀).mpr (by rw [h1, h2])
   · rintro ⟨hv, hmem⟩
     refine Set.mem_iUnion.mpr
@@ -392,12 +392,12 @@ theorem mem_GoodPin_iff (P : IETDatum₂ α n) (hP : P.Irreducible) (hn : 2 ≤ 
 /-- The level form of the pinned target: it never follows `γ₀` from `π₀` at a time `≥ N`. -/
 def ZpinLev (P : IETDatum₂ α n) (π₀ : IETDatum₂ α n) (γ₀ : List Bool) (N : ℕ) :
     Set (α → ℝ≥0) :=
-  ⋂ m : {m : ℕ // N ≤ m}, (GoodPin P π₀ γ₀ m.1)ᶜ
+  ⋂ m : {m : ℕ // N ≤ m}, (GoodPin P π₀ γ₀ m.val)ᶜ
 
 /-- `ZpinLev` is measurable for the σ-algebra generated by the levels. -/
 theorem measurableSet_ZpinLev (P : IETDatum₂ α n) (π₀ : IETDatum₂ α n) (γ₀ : List Bool) (N : ℕ) :
     MeasurableSet[⨆ j, MeasurableSpace.comap (lvl P j) ⊤] (ZpinLev P π₀ γ₀ N) :=
-  MeasurableSet.iInter fun m => (measurableSet_GoodPin P π₀ γ₀ m.1).compl
+  MeasurableSet.iInter fun m => (measurableSet_GoodPin P π₀ γ₀ m.val).compl
 
 /-- The actual target set of richness: the points of the root cylinder which, at no time
 `m ≥ N`, sit at `π₀` and lie in the cylinder of `γ₀` read from there. -/

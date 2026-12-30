@@ -57,7 +57,7 @@ noncomputable def lvl {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ} [NeZe
 @[simp]
 theorem lvl_coe {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ} [NeZero n]
     (P : IETDatum₂ α n) (k : ℕ) (x : α → ℝ≥0) :
-    (lvl P k x).1 = IETDatum₂.pathWord P x k := (rfl)
+    (lvl P k x).val = IETDatum₂.pathWord P x k := (rfl)
 
 /-! ## 2. Measurability of the levels -/
 
@@ -115,16 +115,16 @@ theorem measurableSet_pathWord_eq (P : IETDatum₂ α n) (hP : P.Irreducible) (h
 `Word` abbrev, so deleting this one would force a local `have` at each of the two call sites. -/
 theorem lvl_eq_iff {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ} [NeZero n]
     (P : IETDatum₂ α n) (k : ℕ) (x : α → ℝ≥0) (w : Word k) :
-    lvl P k x = w ↔ IETDatum₂.pathWord P x k = w.1 :=
+    lvl P k x = w ↔ IETDatum₂.pathWord P x k = w.val :=
   Subtype.ext_iff
 
 theorem measurableSet_lvl (P : IETDatum₂ α n) (hP : P.Irreducible) (hn : 2 ≤ n) (k : ℕ)
     (w : Word k) : MeasurableSet {x : α → ℝ≥0 | lvl P k x = w} := by
   have h : {x : α → ℝ≥0 | lvl P k x = w} =
-      {x : α → ℝ≥0 | IETDatum₂.pathWord P x k = w.1} := by
+      {x : α → ℝ≥0 | IETDatum₂.pathWord P x k = w.val} := by
     ext x; exact lvl_eq_iff P k x w
   rw [h]
-  exact measurableSet_pathWord_eq P hP hn k w.1 w.2
+  exact measurableSet_pathWord_eq P hP hn k w.val w.property
 
 theorem measurable_lvl (P : IETDatum₂ α n) (hP : P.Irreducible) (hn : 2 ≤ n) (k : ℕ) :
     Measurable (lvl P k) := by
@@ -251,9 +251,9 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ} [NeZero n]
 
 /-- The word of length `m + |γ₀|` obtained by appending `γ₀` to a word of length `m`. -/
 def push (γ₀ : List Bool) {m : ℕ} (u : Word m) : Word (m + γ₀.length) :=
-  ⟨u.1 ++ γ₀, by rw [List.length_append, u.2]⟩
+  ⟨u.val ++ γ₀, by rw [List.length_append, u.property]⟩
 
-theorem push_coe (γ₀ : List Bool) {m : ℕ} (u : Word m) : (push γ₀ u).1 = u.1 ++ γ₀ := (rfl)
+theorem push_coe (γ₀ : List Bool) {m : ℕ} (u : Word m) : (push γ₀ u).val = u.val ++ γ₀ := (rfl)
 
 theorem measurableSet_lvl_atom (P : IETDatum₂ α n) (k : ℕ) (w : Word k) :
     MeasurableSet[⨆ j, MeasurableSpace.comap (lvl P j) ⊤]

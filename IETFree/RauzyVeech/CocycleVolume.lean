@@ -178,7 +178,7 @@ theorem range_lengthsToReal (m : ℕ) :
     Set.range (lengthsToReal m) = {x : Fin (m+1) → ℝ | ∀ i, 0 ≤ x i} := by
   ext x
   constructor
-  · rintro ⟨l, rfl⟩ i; exact (l i).2
+  · rintro ⟨l, rfl⟩ i; exact (l i).val_nonneg
   · intro hx
     exact ⟨fun i => ⟨x i, hx i⟩, by funext i; rfl⟩
 
@@ -426,7 +426,7 @@ theorem simplexVolume_lengthsToReal_preimage (T : Set (Fin (m + 1) → ℝ)) (hT
     simplexVolume (m+1) (lengthsToReal m ⁻¹' T)
       = volume (region m ∩ chart m ⁻¹' (T ∩ Set.range (lengthsToReal m))) := by
   have hco : Measurable (lengthsToReal m) :=
-    measurable_pi_iff.mpr fun i => measurable_subtype_coe.comp (measurable_pi_apply i)
+    measurable_pi_iff.mpr fun i => Nonneg.measurable_val.comp (measurable_pi_apply i)
   have hchart : Measurable (chart m) := (continuous_chart m).measurable
   have hTr : MeasurableSet (T ∩ Set.range (lengthsToReal m)) :=
     hT.inter (measurableSet_range_lengthsToReal m)

@@ -251,20 +251,6 @@ theorem IsFreeLat.eq_of_eq_at_omega {d e : ℕ} {q₀ : PReal d e}
   have h0 : f q - g q = 0 := hsub
   linarith
 
-/-- A bounded integer-affine function that vanishes at a good point is identically zero. -/
-theorem IsFreeLat.eq_zero_of_vanishes {d e N : ℕ} {q₀ : PReal d e}
-    (hq : q₀ ∈ goodParamsAt N (d := d) (e := e)) {K : ℤ} (hKN : K ≤ (N : ℤ)) {f : ParamAffine d e}
-    (hf : IsFreeLat K f) (h0 : f q₀ = 0) : f = 0 := by
-  obtain ⟨c, a, b, hc, ha, hb, hrep⟩ := hf
-  have hvanish : (c : ℝ) + (∑ i, (a i : ℝ) * q₀.1 i) + (∑ j, (b j : ℝ) * q₀.2 j) = 0 := by
-    rw [← hrep q₀]
-    exact h0
-  obtain ⟨hc0, ha0, hb0⟩ := coeffs_zero_of_good_with_const_at hq (fun i => le_trans (ha i) hKN)
-    (fun j => le_trans (hb j) hKN) (le_trans hc hKN) hvanish
-  ext q
-  rw [hrep q]
-  simp [hc0, ha0, hb0]
-
 /-- A bounded integer-affine function vanishing at a point of `Ω'` is identically zero. -/
 theorem IsFreeLat.eq_zero_of_vanishes_of_forall {d e : ℕ} {q₀ : PReal d e}
     (hq : ∀ N, q₀ ∈ goodParamsAt N (d := d) (e := e)) {K : ℤ}
@@ -456,42 +442,10 @@ theorem pieceIndex_range {d e m : ℕ} {s : Fin (m + 1) → ParamAffine d e} {q 
     simp only [hlo] at h3
     linarith [hx.2]
 
-/-- **`Ω'` is the set of points at which no nontrivial integer relation vanishes**: the
-intersection of the good sets over all thresholds.  This is the paper's hypothesis, and the form in
-which the robustness theorem below is stated.
-
-API, not a step: the proofs of this file work with the threshold form (`goodParamsAt N`)
-directly, so nothing in the tree applies this equivalence; it is kept because it is the
-machine-checked form of the sentence of the paper that defines `Ω'`, and because the README and
-`formalization.yaml` quote it. -/
-theorem forall_goodParams_iff {d e : ℕ} {q : PReal d e} :
-    (∀ N, q ∈ goodParamsAt N (d := d) (e := e)) ↔
-      ∀ t : CoeffData d e, NontrivialCoeff t → relReal t q ≠ 0 := by
-  constructor
-  · intro h t hnt hrel
-    have hS : ∀ ix : CoeffIndex d e, |t ix| ≤ ∑ ix : CoeffIndex d e, |t ix| := fun ix =>
-      Finset.single_le_sum (f := fun ix => |t ix|) (fun ix _ => abs_nonneg _) (Finset.mem_univ ix)
-    obtain ⟨N, hN⟩ : ∃ N : ℕ, (N : ℤ) = ∑ ix : CoeffIndex d e, |t ix| + 1 := by
-      refine ⟨((∑ ix : CoeffIndex d e, |t ix|) + 1).toNat, ?_⟩
-      exact Int.toNat_of_nonneg (by
-        have h0 : (0 : ℤ) ≤ ∑ ix : CoeffIndex d e, |t ix| :=
-          Finset.sum_nonneg (fun ix _ => abs_nonneg _)
-        linarith)
-    exact (h N) ⟨t, by
-      rw [mem_smallCoeffsAt]
-      intro ix
-      rw [hN]
-      have := hS ix
-      linarith, hnt, hrel⟩
-  · rintro h N ⟨t, -, hnt, hrel⟩
-    exact h t hnt hrel
-
 /-- **The vanishing property at a bound**: every bounded integer-affine function of the free
-parameters, with coefficient bound `≤ N`, that vanishes at `q₀` is identically zero.
-
-This is the only consequence of goodness that the robustness proof uses, and it has two sources:
-the paper's hypothesis `q₀ ∈ Ω'` (no bound at all, `vanishesAt_of_omega`) and the single threshold
-`q₀ ∈ goodParamsAt N` (`vanishesAt_of_goodParams`). -/
+parameters, with coefficient bound `≤ N`, that vanishes at `q₀` is identically zero.  This is the
+only consequence of goodness that the robustness proof uses; it is derived from the paper's
+hypothesis `q₀ ∈ Ω'` in `vanishesAt_of_omega`. -/
 def VanishesAt {d e : ℕ} (N : ℕ) (q₀ : PReal d e) : Prop :=
   ∀ (K : ℤ) (f : ParamAffine d e), K ≤ (N : ℤ) → IsFreeLat K f → f q₀ = 0 → f = 0
 
@@ -501,12 +455,6 @@ theorem vanishesAt_of_omega {d e : ℕ} {q₀ : PReal d e}
     ∀ N, VanishesAt N q₀ := by
   intro N K f _ hf h0
   exact IsFreeLat.eq_zero_of_vanishes_of_forall hq hf h0
-
-/-- The vanishing property at `N` follows from `q₀ ∈ goodParamsAt N`. -/
-theorem vanishesAt_of_goodParams {d e N : ℕ} {q₀ : PReal d e}
-    (hq : q₀ ∈ goodParamsAt N (d := d) (e := e)) :
-    VanishesAt N q₀ :=
-  fun _ _ hK hf h0 => IsFreeLat.eq_zero_of_vanishes hq hK hf h0
 
 /-! ## 5. The symbolic data of a word, and the robustness theorem -/
 
@@ -771,9 +719,7 @@ theorem wordData_append_singleton {d e : ℕ} [NeZero d] [NeZero e]
   classical
   -- the coefficient bounds of the candidates
   have hlen : ((L ++ [b]).length : ℤ) = (L.length : ℤ) + 1 := by
-    rw [List.length_append, List.length_singleton]
-    push_cast
-    ring
+    rw [List.length_append, List.length_singleton]; push_cast; ring
   have hlen1 : (([b] : List (Fin 2 × Bool)).length : ℤ) = 1 := by
     rw [List.length_singleton]
     rfl
@@ -787,14 +733,10 @@ theorem wordData_append_singleton {d e : ℕ} [NeZero d] [NeZero e]
     rintro (j | ⟨l, i'⟩)
     -- the `inl` branch of `C` is `V.s j`
     · change IsFreeLat (2 * ((L ++ [b]).length : ℤ) + 2) (V.s j)
-      refine (V.hsLat j).mono ?_
-      rw [hlen, hlen1]
-      linarith
+      refine (V.hsLat j).mono ?_; rw [hlen, hlen1]; linarith
     -- the `inr` branch of `C` is `W.s l - V.D i'`
     · change IsFreeLat (2 * ((L ++ [b]).length : ℤ) + 2) (W.s l - V.D i')
-      refine ((W.hsLat l).sub (V.hD i')).mono ?_
-      rw [hlen, hlen1]
-      linarith
+      refine ((W.hsLat l).sub (V.hD i')).mono ?_; rw [hlen, hlen1]; linarith
   have hlt : ∃ i j : (Fin (V.m + 1) ⊕ (Fin (W.m + 1) × Fin V.m)), C i q₀ < C j q₀ := by
     refine ⟨Sum.inl V.lz, Sum.inl V.lo, ?_⟩
     -- both witnesses are `inl`, so their values are `V.s _` at `q₀`

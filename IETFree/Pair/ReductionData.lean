@@ -598,12 +598,13 @@ theorem relReal_ofCoeffs {d e : ℕ} (k : ℤ) (a : Fin (d - 1) → ℤ) (b : Fi
 /-! ## The small coefficient vectors: the paper's bound `4` as the case `N = 4`
 
 `smallCoeffsAt N` enumerates the coefficient vectors whose entries are all bounded by `N` in
-absolute value.  The paper's `smallCoeffs` is the case `N = 4`, and so are `IsBadParam` and
-`goodParams`; the statements about them are proved once, at `N`, and read off at `4`, so there is
-one definition and one proof of each fact. -/
+absolute value.  The paper's `IsBadParam` and `goodParams` are the case `N = 4`; the statements
+about them are proved once, at `N`, and read off at `4`, so there is one definition and one proof
+of each fact. -/
 
 /-- **The coefficient enumeration at scale `N`**: the finitely many coefficient vectors all of whose
-coefficients have absolute value at most `N`.  The `N = 4` case is the paper's `smallCoeffs`. -/
+coefficients have absolute value at most `N`.  The paper's coefficient vectors are the case
+`N = 4`. -/
 noncomputable def smallCoeffsAt (N : ℕ) (d e : ℕ) : Finset (CoeffData d e) :=
   Fintype.piFinset fun _ => Finset.Icc (-(N : ℤ)) (N : ℤ)
 
@@ -612,15 +613,6 @@ all its coefficients are bounded by `N` in absolute value. -/
 theorem mem_smallCoeffsAt {N d e : ℕ} {t : CoeffData d e} :
     t ∈ smallCoeffsAt N d e ↔ ∀ ix, |t ix| ≤ (N : ℤ) := by
   simp only [smallCoeffsAt, Fintype.mem_piFinset, Finset.mem_Icc, abs_le]
-
-/-- The paper's coefficient vectors: **all coefficients of absolute value at most `4`**, the case
-`N = 4` of `smallCoeffsAt`. -/
-noncomputable def smallCoeffs (d e : ℕ) : Finset (CoeffData d e) :=
-  smallCoeffsAt 4 d e
-
-theorem mem_smallCoeffs {d e : ℕ} {t : CoeffData d e} :
-    t ∈ smallCoeffs d e ↔ ∀ ix, |t ix| ≤ 4 :=
-  mem_smallCoeffsAt
 
 /-- **A bad parameter pair at threshold `N`**: a nontrivial relation
 `k + ∑ aᵢ λᵢ + ∑ bⱼ μⱼ = 0` between the *free* coordinates, with all coefficients — the
@@ -632,8 +624,8 @@ def IsBadParamAt {d e : ℕ} (N : ℕ) (q : PReal d e) : Prop :=
 /-- **A bad parameter pair**, the paper's case `N = 4` of `IsBadParamAt`: a nontrivial relation
 `k + ∑ aᵢ λᵢ + ∑ bⱼ μⱼ = 0` between the *free* coordinates `λ₁, …, λ_{d-1}`, `μ₁, …, μ_{e-1}`, with
 all coefficients — the constant term included — bounded by `4` in absolute value.  The coefficient
-vectors are the ones enumerated by `smallCoeffs`, which is what makes the bad set a finite union of
-hyperplanes (`isClosed_badParam`).
+vectors are the ones enumerated by `smallCoeffsAt 4`, which is what makes the bad set a finite union
+of hyperplanes (`isClosed_badParamAt`).
 
 It is stated on `PReal d e`, the space of the `d + e - 2` free coordinates, and not on the length
 vectors themselves: the coordinates must be the free ones, since with all `d + e` lengths the
@@ -718,10 +710,6 @@ theorem isClosed_badParamAt (N d e : ℕ) : IsClosed {q : PReal d e | IsBadParam
   refine (Finset.finite_toSet ((smallCoeffsAt N d e).filter NontrivialCoeff)).isClosed_biUnion ?_
   intro t _
   exact isClosed_eq (continuous_relReal t) continuous_const
-
-/-- **The bad set is closed**, the paper's case `N = 4`: a finite union of hyperplanes. -/
-theorem isClosed_badParam (d e : ℕ) : IsClosed {q : PReal d e | IsBadParam q} :=
-  isClosed_badParamAt 4 d e
 
 /-- **The good set at threshold `N` is open**: it is the complement of a finite union of closed
 hyperplanes. -/

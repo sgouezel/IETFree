@@ -561,7 +561,7 @@ theorem coe_simplexMap_fun_eq_chart {n : ℕ} {v : Fin n → ℝ} (hv : v ∈ re
 theorem measurable_coe_lengths (n : ℕ) :
     Measurable (fun l : Fin (n + 1) → ℝ≥0 => fun i => (l i : ℝ)) := by
   refine measurable_pi_iff.mpr fun i => ?_
-  exact measurable_subtype_coe.comp (measurable_pi_apply i)
+  exact Nonneg.measurable_val.comp (measurable_pi_apply i)
 
 /-! ## The bridge -/
 

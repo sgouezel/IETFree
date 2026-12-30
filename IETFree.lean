@@ -10,10 +10,7 @@ public import IETFree.CutSet.Basic
 public import IETFree.CutSet.Measure
 public import IETFree.ForMathlib.Analysis
 public import IETFree.ForMathlib.List
-public import IETFree.FreeGroup.Centralizer
-public import IETFree.FreeGroup.Commensurable
 public import IETFree.IET
-public import IETFree.ListPeriodicity
 public import IETFree.Measure.CompactTool
 public import IETFree.Measure.LevyRecurrence
 public import IETFree.Measure.RefiningPartition
@@ -136,7 +133,7 @@ of interval exchange transformations does not generate a free group — Sébasti
 every pair of interval exchange transformations does not generate a free group*,
 [arXiv:2610.29993](https://arxiv.org/abs/2610.29993) (2026).  The tree has a single-exchange layer
 at the root, the two-bijection datum `TopBotFormalism` on top of it, the subject directories above
-them (`CutSet`, `FreeGroup`, `Measure`, `Pair`, `RauzyVeech`, `Rigidity`, `UniqueErgodicity`), and
+them (`CutSet`, `Measure`, `Pair`, `RauzyVeech`, `Rigidity`, `UniqueErgodicity`), and
 the challenge solution at the top.
 
 **The three sources, and the short forms the docstrings use for them** (all eight references are
@@ -166,19 +163,15 @@ document named.
   its simplex measure, and the translation to and from the single-permutation picture (`perm`,
   `ofPerm`).
 
-* `IETFree/FreeGroup/` — the free-group facts the irreducible case uses: the computability of the
-  length of a word, the centralizer of an element, and the commensurability criterion
-  (`pow_eq_pow`), with the index `Fin 2` of the two generators introduced where it is needed.
-
 * `IETFree/Measure/` — measure-theoretic tools that mention no exchange: the restriction to a
   refining partition (`RefiningPartition`) and Lévy's upward theorem for a filtration
   (`LevyRecurrence`).  Both are stated for a general measurable space, so they sit at the bottom of
   the tree rather than in the development that uses them.
 
-* `IETFree/Pair/` — **two exchanges**: the free-group development (computability, the centralizer,
-  the lattice bounds, Section 2's irreducible case, and Section 3's reduction to blocks: the length
+* `IETFree/Pair/` — **two exchanges**: the words in two generators and their norm bounds, the
+  lattice bounds, Section 2's irreducible case, and Section 3's reduction to blocks: the length
   map, the good regions, the block rescalings, Lemmas 3.2–3.4 and the assembly of the per-block
-  words).
+  words.
 
 * `IETFree/RauzyVeech/` — the Rauzy–Veech induction in the Marmi–Moussa–Yoccoz formalism: the step
   and the path matrices, the diagram, the volume of path cylinders, the columns and their spread,

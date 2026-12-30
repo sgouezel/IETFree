@@ -6,7 +6,6 @@ Authors: Sébastien Gouëzel
 module
 
 public import IETFree.ForMathlib.List
-public import IETFree.ListPeriodicity
 public import IETFree.RauzyVeech.RichPath.CylinderMass
 
 /-!
@@ -283,11 +282,11 @@ theorem prefixFree_comp {S : Finset (List Bool)} {T : List Bool → Finset (List
   · have hEq : δ = δ' := List.eq_of_prefix_of_prefix h2 (hS δ hδ δ' hδ' h2)
     subst hEq
     have hηη' : η <+: η' := List.prefix_self_append_iff.mp hxy
-    exact List.append_prefix_append δ (hT δ η hη η' hη' hηη')
+    exact List.prefix_self_append_iff.mpr (hT δ η hη η' hη' hηη')
   · have hEq : δ' = δ := List.eq_of_prefix_of_prefix h2 (hS δ' hδ' δ hδ h2)
     subst hEq
     have hηη' : η <+: η' := List.prefix_self_append_iff.mp hxy
-    exact List.append_prefix_append δ' (hT δ' η hη η' hη' hηη')
+    exact List.prefix_self_append_iff.mpr (hT δ' η hη η' hη' hηη')
 
 /-- The mass of a glued family: the product of the masses (`cond_append` + disjointness). -/
 theorem sum_comp {S : Finset (List Bool)} {T : List Bool → Finset (List Bool)}

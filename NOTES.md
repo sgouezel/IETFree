@@ -8,7 +8,7 @@ against `.scratch/tauceti/TauCetiReview/rubrics/` and the `.skill/` files, and e
 reproduced before acceptance.  Read it before a large change; `../results/review-IET2-v2.md` is the
 previous audit and its §35 the closure index of that round, which v3 partly reopens (§4).
 
-The full development log is [`HISTORY.md`](HISTORY.md): the 248 addenda of the `IET2` campaign
+The full development log is [`HISTORY.md`](HISTORY.md): the 260 addenda of the `IET2` campaign
 (with the table that maps every declaration name that no longer exists), then everything the
 Masur–Veech campaigns left in prose — their records, and the rigidity campaign's blueprint, plan and
 two dependency-graph documents, plus the Birkhoff campaign's two blueprints.  Cite it for *why*
@@ -49,8 +49,7 @@ The remark after the main theorem is proved too (Addendum 233), with its machine
 
 * `evalWord_eventually_eq_one` — a word trivial at a point `q₀` of the open region at which no
   nontrivial integer relation between the free lengths vanishes (`∀ N, q₀ ∈ goodParamsAt N d e`, the
-  paper's `Ω'`) is trivial on a neighbourhood of `q₀`; the threshold form `4 * |w| + 4` is
-  `evalWord_eventually_eq_one_of_goodParams`;
+  paper's `Ω'`) is trivial on a neighbourhood of `q₀`;
 * `Pair.exists_isOpen_ae_exists_nontrivial_evalWordEquiv_eq_one` — the remark on the paper's
   `Δ_π × Δ_σ`: an open set of the ambient space, of null complement for
   `simplexVolume d × simplexVolume e`, whose points of total mass `1` carry a nontrivial trivial
@@ -60,9 +59,10 @@ The remark after the main theorem is proved too (Addendum 233), with its machine
 
 ## Status — measured, not remembered
 
-- **The build is `lake build`.** 122 modules in `IETFree/`, plus the umbrella `IETFree.lean` and
-  `Challenge.lean`; the last build was **9172 jobs, exit 0, no warnings, no errors** (on Lean
-  4.35.0 / Mathlib `v4.35.0`, Addendum 252; `lake build IETFree` alone is 3347 of them).
+- **The build is `lake build`.** 119 modules in `IETFree/`, plus the umbrella `IETFree.lean` and
+  `Challenge.lean`; the last build was **18719 jobs, exit 0, no warnings, no errors** (on Lean
+  4.37.0 / Mathlib `6766d27c57404d1449a7a0d5e1da2e2ed0dace05`, Addendum 260; `lake build IETFree`
+  alone is 6807 of them).
   The directory is
   **not** wiped to re-check warnings (see `## Commands`): after an
   edit, `lake build` reports the warnings of the modules it recompiles, and a full sweep is
@@ -79,7 +79,8 @@ The remark after the main theorem is proved too (Addendum 233), with its machine
   `Pair.exists_isOpen_ae_exists_nontrivial_evalWordEquiv_eq_one`); the library has none.  `lakefile.toml` sets `warn.sorry = false`, so
   `lake build` says nothing about them — the axiom report is the guard.  Beside it,
   `warningAsError = true` makes every other warning a build failure.
-- **The toolchain is Lean 4.35.0 with Mathlib `v4.35.0`** (Addendum 192).  `lean-toolchain`,
+- **The toolchain is Lean 4.37.0 with Mathlib `6766d27c57404d1449a7a0d5e1da2e2ed0dace05`**
+  (Addendum 259; Lean 4.35.0 with Mathlib `v4.35.0` before it, Addendum 192).  `lean-toolchain`,
   `lakefile.toml` and `lake-manifest.json` all say so, and `.lake/packages/*` are checked out at the
   matching revisions.  The dependency build directories used to be **symlinks into `/opt`**, which
   broke the day the VM's toolchain moved: Lake had to rebuild the dependencies and could not write
@@ -92,35 +93,40 @@ The remark after the main theorem is proved too (Addendum 233), with its machine
 - **The comparator gate is `lake comparator`**, the tool in Lean core: it reads the root
   `comparator.json`, builds and exports `Challenge` and `IETFree.ChallengeSolved` inside its `bwrap`
   sandbox, compares them declaration by declaration and replays the solution into Lean's kernel.
-  **Run on this tree on the owner's request and passing** (Addendum 242): exit 0 in about 80 s, with
-  the three targets of `comparator.json` (`coe_mkIETEquiv`, `main`, and the remark's conclusion),
-  printing `Lean default kernel accepts the solution` and `Your solution is okay!`.  It compares
+  **Run on this tree on the owner's request and passing** (Addendum 242, and again on the 4.37 tree
+  after the Addendum-262 deletions — Addendum 263): exit 0 in about 65 s, with the three targets of
+  `comparator.json` (`coe_mkIETEquiv`, `main`, and the remark's conclusion), printing
+  `Lean default kernel accepts the solution` and `Your solution is okay!`.  It compares
   *bodies*, not only statements — see the auxiliary-declaration trap below.  **`enable_nanoda` is
   `false` in the config**: `bwrap` cannot bind `/opt/lean/bin/nanoda_bin` here because `/opt/lean` is
   a symlink, so a run with the key on ends with `nanoda exited with 1` although the kernel accepted;
-  set it back to `true` where the sandbox can bind it.  The gate is not part of `lake build`; run it
+  set it back to `true` where the sandbox can bind it.  **In this VM `/run/user` does not exist**,
+  and the sandbox's `--tmpfs /run/user` then fails at once (`bwrap: Can't mkdir /run/user: Read-only
+  file system`); the run of Addendum 263 pointed `COMPARATOR_BWRAP` at
+  `.scratch/audit/bwrap-wrap.sh`, a wrapper that drops that single `--tmpfs` argument and calls
+  `/usr/bin/bwrap` with the rest unchanged.  The gate is not part of `lake build`; run it
   by hand, or `./SlowBuild.sh` runs it at the end.
 - **The bodies of the fifteen declarations `Challenge.lean` states are an interface.**  The
   comparator compares a declaration it finds in both modules *whole* — a `def`'s body included — and
   the walk reaches them through `main`, `mkIETEquiv` and the remark's conclusion.  So no reuse or
   cleanup finding may change them: `simplexRegion`'s body is the literal
-  `{v | (∀ i, 0 < v i) ∧ ∑ i, v i < 1}` even though `RauzyVeech.region (d - 1)` is the same set
-  (`simplexRegion_eq_region` states the identity), because that is what `Challenge.lean` says
-  (Addendum 248).  Anything else the challenge states — `leftEnd`, `idxSet`, `mkIETFun`, `simplexMap`,
+  `{v | (∀ i, 0 < v i) ∧ ∑ i, v i < 1}`, the same set as `RauzyVeech.region (d - 1)`, because that
+  is what `Challenge.lean` says (Addendum 248).  Anything else the challenge states — `leftEnd`, `idxSet`, `mkIETFun`, `simplexMap`,
   `simplexVolume`, `evalWordEquiv`, … — is frozen the same way.
 - **Declaration linters** (Batteries' `runLinter`, which `lake build` does not run): 0 findings for
   `IETFree` (including the six `Pair/RobustRelation/` modules) and 0 for `Challenge`, 15 linters
   (`runLinter` does not print its declaration count, so none is quoted here — re-run it with `-v` to
   see the linter list).
-- **Size** (re-measured for Addendum 253): 122 modules, 47 086 lines
-  (counted over `IETFree/**/*.lean`, of which 262 are import lines; the umbrella `IETFree.lean`
-  adds 207).  The remark's machinery is 2 661 lines in the six modules of `Pair/RobustRelation/`,
+- **Size** (re-measured for Addendum 264): 119 modules, 45 779 lines
+  (counted over `IETFree/**/*.lean`, of which 252 are import lines; the umbrella `IETFree.lean`
+  adds 200).  The remark's machinery is 2 247 lines in the six modules of `Pair/RobustRelation/`,
   plus 130 lines in `Pair/ProductSimplex.lean` and the three `Equiv`-valued declarations that moved
   into `Pair/MeasureTools.lean`.  The
-  declaration counts are the measurement of `## The prune has been done` above (4 778 project
-  declarations, compiler-generated ones included, 2 444 reached from the two roots by the
-  `getUsedConstants` walk (`env.const2ModIdx` filtered to the project's modules; the walk itself is
-  the one described in the last paragraph of Addendum 160).  The 4 778 includes Lean's generated
+  declaration counts are the measurement of `## The prune has been done` above (4 386 project
+  declarations, compiler-generated ones included, 2 421 reached from the two roots by the
+  `getUsedConstants` walk (`env.constants` filtered through `env.getModuleIdxFor?`, Addendum 260;
+  the walk itself is the one described in the last paragraph of Addendum 160).  The 4 386 includes
+  Lean's generated
   companions — equation lemmas, `_private` auxiliaries, `match_`/`_proof_` helpers, structure
   projections — which is why the walk prints the count with and without `isInternalDetail`: that
   split moves with the toolchain and the module naming, so the hand-written counts are the stable
@@ -144,13 +150,10 @@ tiling and measure preservation), then the subdirectories below.  Every sibling 
 (Addendum 216): `CutSet/`, `Pair/Block/`, `Pair/Singularity/`, `RauzyVeech/{Tower,Cylinder,Ray}/`,
 `UniqueErgodicity/{Germ,Transfer}/`, `Pair/RobustRelation/`:
 
-* `FreeGroup/` (2 modules) — the free-group theory the two-exchange development uses: root
-  uniqueness and the centralizer of two elements, over an arbitrary alphabet, with no exchange in
-  sight (`Commensurable`, `Centralizer`).
 * `Pair/` (30 modules: 13 here, 9 in `Block/`, 2 in `Singularity/`, 6 in `RobustRelation/`) — two
-  exchanges: the free-group development.  Section 2 (centralizer, Lemmas 2.7–2.10, Theorem 2.6,
-  Proposition 2.5 `ae_diophantine`) and Section 3 (the length map, the good regions, the block
-  rescalings, Lemmas 3.2–3.4, the assembly of the per-block words).
+  exchanges: the words in two generators and their norm bounds.  Section 2 (Lemma 2.7, Lemmas
+  2.8–2.10, Theorem 2.6, Proposition 2.5 `ae_diophantine`) and Section 3 (the length map, the good
+  regions, the block rescalings, Lemmas 3.2–3.4, the assembly of the per-block words).
 * `Pair/RobustRelation/` (6 modules) — the remark after the main theorem: the bad set at a threshold
   and its conull good set (`GoodParams`), the transfer between the free coordinates and the length
   vectors (`FreeParams`), the symbolic data of an arbitrary word (`WordData`) with the cuts and
@@ -161,15 +164,15 @@ tiling and measure preservation), then the subdirectories below.  Every sibling 
   (`prodSimplexMap`, `toReal`'s inversion almost everywhere), the pushforward identity for the product
   measure, and the `Equiv`-valued word evaluation of the challenge (`evalWordEquiv`,
   `evalWord_toEquiv`).  Below everything that transports an a.e. statement.
-* `RauzyVeech/` (60 modules: 18 in `RichPath/`, 7 in `Tower/`, 3 in `Cylinder/`, 3 in `Ray/`) — the
+* `RauzyVeech/` (58 modules: 18 in `RichPath/`, 7 in `Tower/`, 2 in `Cylinder/`, 3 in `Ray/`) — the
   Rauzy–Veech induction and the richness of the greedy path, and the invariant-measure side the
   induction steps use: `InvariantMeasure`
   (Lebesgue's measure on `[0, 1)`, the cells and the length vector of a measure, and the step from
   the ray condition and length-map injectivity to `∃! μ`) and `MainComponents` (the notions
   `HasPositiveBlockAt`, `HasPositiveBlocks`, `RayCondition`).
 * `Rigidity/` (10) — Veech's rigidity: `veechRigidity` itself is stated in `Pair/Irreducible.lean`.
-* `UniqueErgodicity/` (12, 2 in `Germ/` and 2 in `Transfer/`) — unique ergodicity of an exchange: `MainTheorem` (the assembly of the
-  a.e. theorem, which needs the proofs of its two inputs and therefore sits above `PosBlocks` and
+* `UniqueErgodicity/` (11, 2 in `Germ/` and 2 in `Transfer/`) — unique ergodicity of an exchange: `MainTheorem` (the assembly of the
+  a.e. theorem, which needs the proofs of its two inputs and therefore sits above `PosBlock` and
   `RichPath`, and `masurVeech_ae_unique_invariant`), then the strong form: `UniqueErgodicity/Basic`
   holds the predicate `UniformBirkhoff`, and `IET` proves Theorem 2 (`UniqueErgodic → UniformBirkhoff`, for
   `mkIET1` and then for every exchange) together with Lemma 2.9 (`exists_uniform_birkhoff`).  This
@@ -177,79 +180,70 @@ tiling and measure preservation), then the subdirectories below.  Every sibling 
   steps themselves use, are inside `RauzyVeech/`.
 
 `IETFree/ForMathlib/` (two modules) holds the ten facts about `List`, sets, measures and affine maps
-that Mathlib does not have, stated at the generality that makes them proposable upstream (Addendum
-250); it imports Mathlib only, so any module can use it.
+that neither Mathlib nor core has, stated at the generality that makes them proposable upstream
+(Addenda 250, 258 and 260); it imports Mathlib only, so any module can use it.
 
 At the root of `IETFree/` only the shared layers are left: `CutSet/` (two modules), `IET` (one
 exchange, with the three notions `Invariant`, `UniqueErgodic` and `IsRigidByTranslations`),
-`ListPeriodicity` (periodic words: the `List` lemmas behind root uniqueness in a free group, used by
-`Pair/`), `TopBotFormalism`
+`TopBotFormalism`
 (the two-bijection datum of the Marmi–Moussa–Yoccoz framework, below `Pair/`, `Rigidity/` and
 `UniqueErgodicity/`) and `ChallengeSolved`.
 `IETFree.lean` is the umbrella (its import list is generated by `lake exe mk_all --lib IETFree`);
 `Challenge.lean`, one directory above, is the comparator challenge (`import Mathlib` only, imported
 by nothing).
 
-**The prune has been done, and this is what it left** (Addenda 222, 232, 249, 251, 252 and 253).  The
+**The prune has been done, and this is what it left** (Addenda 222, 232, 249, 251, 252, 253 and
+260).  The
 walk over the environment — `getUsedConstants` from the two roots `IntervalExchange.main` and the
 remark's conclusion `Pair.exists_isOpen_ae_exists_nontrivial_evalWordEquiv_eq_one` — is
 `.scratch/review/Reach.lean`, and it re-measures, in one run:
 
 | quantity | value |
 |---|---|
-| declarations in the project's modules, compiler-generated included | **4 778** |
-| the same, `isInternalDetail` companions dropped | **2 679** |
-| of those, reached by a term or a type from the two roots | 2 444 |
-| not reached | **235** |
-| not reached, once the `congr_simp`/`ext`/`casesOn`/`rec`/`eq_def` companions are dropped | **25** |
+| declarations in the project's modules, compiler-generated included | **4 386** |
+| the same, `isInternalDetail` companions dropped | **2 650** |
+| of those, reached by a term or a type from the two roots | 2 421 |
+| not reached | **229** |
+| not reached, once the `congr_simp`/`ext`/`casesOn`/`rec`/`eq_def`/`congr_eq` companions are dropped | **3** |
 
 `Reach.lean` writes both lists (`.scratch/review/unreachable.tsv`, and `unreachable-hand.tsv` for
-the 25) so the next session need not re-derive them.  The 235 split into two kinds:
+the 3) so the next session need not re-derive them.  The 229 are the three hand-written ones below
+and 226 compiler-generated companions; nothing else in the library is left out of the walk.
 
-* **applied definitionally** — the `@[ext]` lemmas, the `CoeFun (IET a b)` instance, the `@[simp]`
-  and `:= rfl` lemmas (`IET.coeHom_apply`, `IETDatum₂.inv_*`, `Pair.scalePerm_apply`,
-  `RichPath.levelWords_zero`, `lamAfter_nil`, `lvl_coe`, `push_coe`, …) and the `local instance`
-  `DecidablePred` of `RichPath/`.  They leave no trace in any proof term while a live proof or the
-  simplifier still needs them, so **deleting one breaks the build**; that is why they stay.
-* **unreferenced API** — declarations nothing mentions at all.  The lesson: absence from the walk is
-  not evidence of a definitional use, and the two are told apart by deleting the declaration and
-  rebuilding, not by grepping.
+**The 3 hand-written unreachable declarations, and what each is.**  Addendum 261's deletion test
+(remove the declaration, `lake build`, restore) is what told the needed ones from dead code:
 
-**The 25 hand-written unreachable declarations, and what each is** (Addendum 252 decides them all in
-favour of keeping, and says why; nothing here is silently dead):
+* `IET.instCoeFunForallReal`, the `CoeFun (IET a b) (ℝ → ℝ)` instance: deleting it fails `IET.lean`
+  itself (`f x` has no coercion), so it is what makes the coercions of the proof elaborate;
+* the structure fields `Pair.GoodRegion.subset_good` and `Pair.IsCompPresentation.g_transl`: part
+  of the structures the proof works with, not independent declarations.
 
-* *interface, not dead* — `IET.instCoeFunForallReal` (the coercion instance),
-  `IETDatum₂.ofPerm_piTop` (`@[simp]`, used by the simplifier), `Pair.GoodRegion.subset_good` and
-  `Pair.IsCompPresentation.g_transl` (structure fields), `RichPath.{badDecidable, goodDecidable,
-  stopEvDecidable}` (`local instance DecidablePred`).
-* *deliberate API, quoted by the documents* — `RauzyVeech.colSumInt_cast` (the bridge that makes the
-  two column sums one notion), `Pair.forall_goodParams_iff` (the identification of the paper's `Ω'`,
-  quoted by the README and by `formalization.yaml`), `Pair.simplexVolume_ne_zero` (quoted by `main`'s
-  docstring as the non-vacuity witness), `Pair.evalWord_eventually_eq_one_of_goodParams` (the
-  numerical-threshold form of the remark, quoted by both documents).
-* *the paper's `N = 4` notation, at `Pair/ReductionData.lean`* — `smallCoeffs`, `mem_smallCoeffs`,
-  `isClosed_badParam`: the `N = 4` case of `smallCoeffsAt`/`isClosed_badParamAt`, which is where all
-  three statements are proved.  The proofs run at `N`; the `N = 4` forms are what the paper states.
-* *the threshold `2 n`, and the two lemmas under it* — the chain is
-  `Pair.evalWord_eventually_eq_one_of_goodParams` → `Pair.vanishesAt_of_goodParams` →
-  `IsFreeLat.eq_zero_of_vanishes`, and `Pair/GoodParams.lean`'s §4
-  (`relation_of_good_at`, `relation_of_good_simplexMap_at`, `comb_simplexMap_eq_zero_of_good_at`).
-  The statement of record is at `Ω'`; these are the machine-checked content of the `2 n` threshold
-  the paper's Remark 1.2 raises, kept as a statement rather than consumed by a proof (§4's
-  docstrings and the module docstring say so).
-* *the paper's Remark 1.2, `Pair/GoodParams.lean` §2–§3* — `volume_eq_zero_intLinear_eq`,
-  `volume_eq_zero_relReal`, `compl_iUnion_goodParamsAt_subset`, `volume_iUnion_relReal_eq_zero`,
-  `volume_compl_iUnion_goodParamsAt`, `measure_compl_iUnion_goodParamsAt`: "countably many affine
-  hyperplanes are null".  The tree's a.e. statement goes through the Diophantine tube estimates
-  instead (`ae_goodParamsAt_all_large`, which *is* on the path); these are the paper's own argument.
-
-What had accumulated without being used by anything and *was* deleted (Addenda 249, 251):
+What had accumulated without being used by anything and *was* deleted (Addenda 249, 251, 260, 262):
 `Pair.exists_isOpen_subset_hasRelation_of_ae`, `Pair.hasRelation_iff_mkIET1'`, `ae_goodParamsAt_all`,
 `mkIET1_of_notMem`, `IETDatum₂.toIET_of_notMem`, `isClosed_simplex`, and, before them, the 43
 declarations of Addendum 232 — the `germSection`/`germSectionVal` API of
 `UniqueErgodicity/MeasPrep.lean`, the `kerckhoff`/`NoWin`/singleton refinement of
 `RichPath/HeightDichotomy.lean`, and `RichPath/BadFirstStop.lean`, whose only theorem went.
-The library is 122 modules; the declaration count is the table above (the Addendum-232 figure of
+Addendum 260 deleted the three remaining modules of free-group and periodic-list material, which
+Mathlib 4.37 made redundant: `FreeGroup/Centralizer.lean` (541 lines) and `FreeGroup/Commensurable.lean`
+(179) went whole, `ListPeriodicity.lean` (186) lost its five periodicity lemmas and its one surviving
+lemma moved to `ForMathlib/List.lean`.  The two free-group lemmas the irreducible case still needs,
+`FreeGroup.natAbs_eq_of_conj_zpow` and `FreeGroup.pow_two_mul_pow_two_of_ne`, are now proved from
+Mathlib's centralizer API in `Pair/MeasureTools.lean`, and `norm_conj_le` there is `private`.
+Addendum 262 deleted the 23 declarations that no proof uses — the deletion test of Addendum 261 had
+shown every one of them removable with the build green: `IETDatum₂.ofPerm_piTop`,
+`RichPath.{stopEvDecidable, goodDecidable, badDecidable}`, `simplexRegion_eq_region`,
+`Pair.simplexVolume_ne_zero`, `Pair.smallCoeffs`, `Pair.mem_smallCoeffs`, `Pair.isClosed_badParam`,
+`Pair.forall_goodParams_iff`, `Pair.vanishesAt_of_goodParams`,
+`Pair.IsFreeLat.eq_zero_of_vanishes`, `Pair.evalWord_eventually_eq_one_of_goodParams`, the nine
+`GoodParams` §2–§4 declarations (`volume_eq_zero_intLinear_eq`, `volume_eq_zero_relReal`,
+`compl_iUnion_goodParamsAt_subset`, `volume_iUnion_relReal_eq_zero`,
+`volume_compl_iUnion_goodParamsAt`, `measure_compl_iUnion_goodParamsAt`, `relation_of_good_at`,
+`relation_of_good_simplexMap_at`, `comb_simplexMap_eq_zero_of_good_at`) and
+`RauzyVeech.colSumInt_cast`.  The paper's own Remark 1.2 argument went with them; what stays of it
+is `ae_goodParamsAt_all_large` (§1 of `GoodParams.lean`), the form the proof uses.
+
+The library is 119 modules; the declaration count is the table above (the Addendum-232 figure of
 4 599 counted a different filter and is superseded).
 
 ## The names of the three merged notions (Addendum 232)
@@ -272,8 +266,8 @@ merges are what a reader should use:
   `cs`/`Cs`.  This one keeps **two** declarations and that is deliberate: the same column sum is an
   integer count (`1 ≤ colSumInt`, used in the integrality step of the mesh argument) and a real
   number (in the cone and product expressions), and forcing one codomain would put `Int.toNat` or a
-  floor in the middle of the growth argument.  What was missing is the relation, and it is now
-  `colSumInt_cast : (colSumInt P p k b : ℝ) = colSum P (pfx p k) b`.
+  floor in the middle of the growth argument.  The two agree by definition (the cast is written
+  out at the use sites).
 
 ## No declaration carries a hypothesis its proof does not use (Addendum 232)
 
@@ -352,7 +346,7 @@ restructured.  It is a change to the `IET` API, not a local addition.
   "keep it on every module" is superseded).  A module whose clients never unfold or compute one of its
   definitions opens with a plain `public section`; the rest keep `@[expose] public section`.  The split
   was made one module at a time by dropping the attribute and rebuilding the whole library, and it is
-  checked the same way — the tree has **89 modules exposed and 33 not**, the two `ForMathlib` modules
+  checked the same way — the tree has **87 modules exposed and 32 not**, the two `ForMathlib` modules
   and `ChallengeSolved` among the 33.  Do not blanket-restore it and do not blanket-remove it either:
   Addendum 249's table records what the exposed side is for — `IET` (destructured in
   `TopBotFormalism` and `Pair/MeasureTools`), `TopBotFormalism`, `RauzyVeech/Path` (used at
@@ -364,27 +358,30 @@ restructured.  It is a change to the `IET` API, not a local addition.
   greedy fixpoint of that test was computed in Addendum 224, on the 116 modules then present (224
   lines, at most 7 in one file, 51 modules with a single one); every line there was verified by
   removing it and rebuilding its module (`.scratch/tmp/verify_necessity.py`).  The renames, the
-  splits and the remark's modules changed the figures — the tree now has **262 import lines over
-  122 modules, at most 8 in one file** (`Pair/Irreducible.lean`) — and the fixpoint has **not** been
+  splits and the remark's modules changed the figures — the tree now has **252 import lines over
+  119 modules, at most 7 in one file** (`Pair/Irreducible.lean`) — and the fixpoint has **not** been
   recomputed on the final tree.  The cost is stated and accepted: a
   header names the one or two modules that *carry* what the file uses
   (`Measure/LevyRecurrence.lean` imports `Mathlib.Probability.Martingale.Convergence` and nothing
   else), so it no longer lists every module the file touches.  To add an import, add it and then
   check it: delete it again, and if the module still builds it does not belong.  `Challenge.lean` is
-  the one exception and stays `import Mathlib` only; the umbrella `IETFree.lean` keeps all 122
+  the one exception and stays `import Mathlib` only; the umbrella `IETFree.lean` keeps all 119
   project imports because its job is coverage — a line there is not supposed to be necessary.
 - **`lake shake` may be run, read-only, with `--keep-public`**: `lake shake --keep-public --explain
   IETFree`.  It only reports unless `--fix` is passed, and `--fix` is what did the damage in Addendum
   223 — it wrote the same ~40 irrelevant Mathlib leaves into every file and deleted project imports the
   tree needs — so the rewriting mode stays banned while the read-only one is how Addenda 249–251 used
-  it.  `--keep-public` because 252 of the tree's 262 import lines are `public import`s, part of the
+  it.  `--keep-public` because 243 of the tree's 252 import lines are `public import`s, part of the
   module's interface: without the flag shake proposes removing lines that a client's own statements
   need, and `--explain` names the constants each line is credited with.  It exits 1 when it has
   suggestions, which is not a build failure.  Its output is a candidate list, not a verdict — shake
   judges relative to the list a file already has — so each suggestion is verified by deleting the line
-  and rebuilding: nine became deletions that way, and the eight `NNRealPreprocessor` ones (an instance
+  and rebuilding: nine became deletions that way, the eight `NNRealPreprocessor` ones (an instance
   that only fires inside `linarith`) and the nine `public import IETFree.ForMathlib.…` ones (kept on
-  purpose, the dependency being recorded where it is used) were dismissed as false positives.
+  purpose, the dependency being recorded where it is used) were dismissed as false positives, and
+  the last remaining suggestion — `MeasPrep.lean`'s `public import
+  Mathlib.MeasureTheory.Measure.Typeclasses.Probability` — was verified removable and deleted in
+  Addendum 264 (with it gone, `lake shake --keep-public` reports only the eight and the nine).
 - `#min_imports` answers the same question relative to the list a file already has, so it cannot decide
   it either; the tool that does is `lake build` on one module, once per candidate deletion.
 - **`mkIETFun`'s formula is not a `simp` lemma** (owner's ruling, Addendum 231).
@@ -534,7 +531,7 @@ about.  Four subject sub-namespaces have no declaration of their own and are kep
 `IntervalExchange.RauzyVeech.RichPath` (the subject of its directory) and
 `IntervalExchange.Rigidity.Internal` (a marker for two implementation lemmas); their declarations
 are named (`Path.Q`, `TowerStep.VV`), which dot notation does not reach.  In the Mathlib
-namespaces the library extends: `FreeGroup.*` (34) and `List.*` (21) — lemmas about free groups and
+namespaces the library extends: `FreeGroup.*` (7) and `List.*` (5) — lemmas about free groups and
 lists, not about exchanges — `Equiv.IsIET`, and `AffineMap.sum_apply`.
 
 `IntervalExchange.IET.id` is gone: a `def id (a b : ℝ) : IET a b` shadows `_root_.id` for every
@@ -544,8 +541,8 @@ module below `IntervalExchange`.  The identity of the group is the `One` instanc
 
 `RigidSet` used to re-prove, node by node, what the tower theory proves along an infinite sequence.
 That development now lives in `RauzyVeech/Tower/Node.lean`, whose statements are the stronger ones:
-they assume `IterOK P lam (γ ++ [e])` for one step, where the sequence statements need
-`∀ k, IterOK P lam (γ k)` along a tower that continues forever, so the node form cannot be derived
+they assume `IsRauzyPath P lam (γ ++ [e])` for one step, where the sequence statements need
+`∀ k, IsRauzyPath P lam (γ k)` along a tower that continues forever, so the node form cannot be derived
 from the sequence form.  `cover_step_false`/`cover_step_true` of `Node.lean` are the node form;
 `cover_step_false_of_tower`/`cover_step_true_of_tower` of `Tower/Tiling.lean` are the five-line
 derivations along a tower sequence.  Everything is in `IET.RauzyVeech`, so nothing has to be
@@ -556,10 +553,9 @@ derivations along a tower sequence.  Everything is in `IET.RauzyVeech`, so nothi
 Everything known about the size of the alphabet is in `TopBotFormalism.lean`, in `namespace
 IET.IETDatum₂`: `card_eq_n` (`Fintype.card α = n`, from `P.piTop`) and `card_pos` (`1 ≤ Fintype.card α`,
 from `card_eq_n` and `[NeZero n]`).  Dot notation is enough — `P.card_pos` — and `0 < Fintype.card α`
-is the same proposition definitionally, so no strict-form variant is needed.  The `ℝ`-valued and
-`2 ≤` forms (`one_le_card_cast`, `card_ge_two`) are different statements and stay;
-`nonempty_alpha` is gone (Addendum 217) — its two uses write
-`Fintype.card_pos_iff.mp P.card_pos`.  `RauzyVeech/MeshShrink.lean` cannot see
+is the same proposition definitionally, so no strict-form variant is needed.  The `ℝ`-valued form
+`one_le_card_cast` (Addendum 222) is a different statement and stays; `nonempty_alpha` is gone
+(Addendum 217) — its two uses write `Fintype.card_pos_iff.mp P.card_pos`.  `RauzyVeech/MeshShrink.lean` cannot see
 `RichPath/NodeHeight.lean`; that is how a second copy of `card_pos` grew there, and why the statement
 belongs in `IETDatum₂` rather than in a `RichPath` module.
 
